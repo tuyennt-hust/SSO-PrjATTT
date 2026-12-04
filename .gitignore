@@ -1,0 +1,29 @@
+# Local credentials and certificates
+.env
+.env.*
+!.env.example
+secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*-credentials.json
+*-secrets.json
+
+# Private runtime outputs and evidence
+local-data/
+local-evidence/
+*.log
+*.har
+*.postman_environment.json
+
+# Build outputs and local IDE settings
+target/
+node_modules/
+dist/
+coverage/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

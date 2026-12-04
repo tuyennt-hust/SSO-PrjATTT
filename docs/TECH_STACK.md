@@ -1,0 +1,24 @@
+# Bộ công nghệ và phiên bản đề xuất
+
+Đối chiếu tài liệu chính thức ngày **02/12/2026**. Cột xác minh phản ánh thông tin từ nhà phát hành. Việc chọn phiên bản và kiểm thử tổ hợp trên máy lab là hai bước riêng, hiện tổ hợp chưa được chạy.
+
+| Thành phần | Đề xuất cho lab | Đã xác minh từ tài liệu chính thức |
+| --- | --- | --- |
+| Keycloak | `26.8.2`, ưu tiên image `26.8.2-3`, pin digest khi dựng lab | Bản 26.8.2 đã phát hành, tag `26.8.2-3` dùng bản OpenJDK có bản vá tháng 11. Keycloak liệt kê PostgreSQL 17.x trong cấu hình được hỗ trợ. [Release](https://www.keycloak.org/2026/11/keycloak-2682-released) · [Bản vá image](https://www.keycloak.org/2026/11/java4shell-vulnerability-cve-2026-114938) · [Ma trận](https://www.keycloak.org/server/supported-configurations) |
+| PostgreSQL | `17.12`, riêng cho Keycloak | 17.12 là minor được liệt kê của nhánh 17 và nhánh 17 được hỗ trợ đến tháng 11/2029. [Chính sách phiên bản](https://www.postgresql.org/support/versioning/) |
+| Java | Eclipse Temurin `21.0.13.1+2` LTS | Adoptium công bố bản này cho nhánh 21. Java 21 nằm trong dải Spring Boot 4.1.3 hỗ trợ. [Temurin](https://adoptium.net/support/) · [Yêu cầu Spring Boot](https://docs.spring.io/spring-boot/4.1/system-requirements.html) |
+| Spring Boot và Spring Security | Boot `4.1.3`, Security `7.1.3` theo BOM, Servlet | BOM quản lý Security 7.1.3, tài liệu Servlet có hướng dẫn RP-Initiated Logout, Back-Channel Logout và tùy chỉnh tên cookie khi invalidate. [BOM](https://docs.spring.io/spring-boot/4.1/appendix/dependency-versions/coordinates.html) · [OIDC Logout](https://docs.spring.io/spring-security/reference/7.1/servlet/oauth2/login/logout.html) |
+| Maven | `3.10.2`, ưu tiên Maven Wrapper khi tạo project ở phase sau | Maven đã công bố 3.10.2. Spring Boot yêu cầu Maven 3.6.3 trở lên. [Maven](https://maven.apache.org/download.cgi) · [Yêu cầu Spring Boot](https://docs.spring.io/spring-boot/4.1/system-requirements.html) |
+| Node.js và npm | Node.js `24.23.0` LTS, dùng npm kèm Node, khóa dependency khi tạo project | Node 24.23.0 là bản LTS phát hành ngày 30/11/2026. [Node.js](https://nodejs.org/en/blog/release/v24.23.0) |
+| React và Vite | React/React DOM `19.3.0`, Vite `8.4.1` | Các bản được công bố, Node 24 thuộc dải engine Vite hướng dẫn. Build thử React/Vite và chọn phiên bản plugin React tương thích khi scaffold. [React](https://react.dev/versions) · [Vite 8.4.1](https://github.com/vitejs/vite/releases/tag/v8.4.1) · [Yêu cầu Vite](https://vite.dev/guide/) |
+| Nginx | `1.30.8` stable làm reverse proxy/TLS và phục vụ Visualizer | Nginx liệt kê 1.30.8 ở nhánh stable. [Danh sách bản phát hành Nginx](https://nginx.org/en/download.html) |
+| Docker Desktop và Compose | Docker Desktop `4.101.0`, Compose plugin `5.8.1`, Linux containers qua WSL 2 trên Windows | Release notes liệt kê cặp trên, tài liệu Windows có các điều kiện WSL 2/ảo hóa theo nền tảng. [Release notes](https://docs.docker.com/desktop/release-notes/#41010) · [Windows](https://docs.docker.com/desktop/setup/install/windows-install/) |
+| Postman, Git/GitHub, Mermaid | Postman Desktop dòng `12.x`, Git `2.x`, GitHub để quản lý phiên bản khi người dùng giao, Mermaid cú pháp flowchart và sequence diagram | Postman có tài liệu dòng 12 và ứng dụng Desktop. Mermaid ghi tài liệu cú pháp dùng trong lab. Chốt build công cụ địa phương và renderer khi chuẩn bị môi trường. [Postman](https://learning.postman.com/docs/getting-started/installation/install-app/) · [Git](https://git-scm.com/downloads) · [Mermaid](https://mermaid.js.org/syntax/sequenceDiagram.html) |
+
+## Môi trường Phase 1 cần xác minh
+
+- Phase 0 phát hiện Git `2.53.0.windows.2`, Node.js `20.18.0` và Java `25.0.2` trên `PATH`. Node hiện tại thấp hơn mức Vite công bố cho nhánh 20. Chưa thấy lệnh `docker` trên `PATH`. Kiểm tra công cụ thực tế và chốt runtime Java/Node khi được giao nhiệm vụ môi trường.
+- Xác nhận máy Windows đáp ứng điều kiện Docker Desktop và có thể dùng Linux containers. Dự trù 16 GB RAM máy host và 15 GB dung lượng trống cho image/build/cache. Đây là ngân sách đề xuất cho cả lab, kiểm tra thực tế trước khi cố định giới hạn tài nguyên.
+- Kiểm tra CPU/kiến trúc, khả năng dùng WSL 2, xung đột port 443, phân giải `.test`, đồng hồ hệ thống và nơi đặt CA, truststore Java, secret. Dùng browser desktop hiện đại và profile riêng cho thực nghiệm.
+- Chốt tag/digest image và runtime JDK theo kiến trúc máy. Đọc lại thông báo bảo mật nhà phát hành khi chuẩn bị kéo image. Với image Keycloak, xác minh bản Java thực tế trong image đã chọn.
+- Kiểm chứng discovery, issuer, TLS từ browser và từ các service tới gateway, `S256` cho confidential client, audience mapper, custom cookie Back-Channel Logout, Logout Token claims thực tế, refresh rotation, quyền audit và React build. Các phiên bản trên là kết luận về tương thích theo tài liệu và đề xuất cần smoke test tại lab.
