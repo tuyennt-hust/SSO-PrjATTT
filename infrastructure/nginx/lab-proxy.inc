@@ -1,0 +1,10 @@
+proxy_set_header Host $host;
+proxy_set_header Forwarded "";
+proxy_set_header X-Forwarded-For $remote_addr;
+proxy_set_header X-Forwarded-Host $host;
+proxy_set_header X-Forwarded-Port 443;
+proxy_set_header X-Forwarded-Proto https;
+proxy_set_header X-Forwarded-Prefix "";
+proxy_set_header X-Real-IP $remote_addr;
+proxy_connect_timeout 3s;
+proxy_read_timeout 15s;

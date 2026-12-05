@@ -1,6 +1,6 @@
 # Bộ công nghệ và phiên bản đề xuất
 
-Đối chiếu tài liệu chính thức ngày **02/12/2026**. Cột xác minh phản ánh thông tin từ nhà phát hành. Việc chọn phiên bản và kiểm thử tổ hợp trên máy lab là hai bước riêng, hiện tổ hợp chưa được chạy.
+Đối chiếu lại nguồn chính thức ngày **05/12/2026**. Cột xác minh phản ánh thông tin từ nhà phát hành. Phần TV1 có kết quả runtime ghi trong [triển khai](DEPLOYMENT.md).
 
 | Thành phần | Đề xuất cho lab | Đã xác minh từ tài liệu chính thức |
 | --- | --- | --- |
@@ -15,10 +15,26 @@
 | Docker Desktop và Compose | Docker Desktop `4.101.0`, Compose plugin `5.8.1`, Linux containers qua WSL 2 trên Windows | Release notes liệt kê cặp trên, tài liệu Windows có các điều kiện WSL 2/ảo hóa theo nền tảng. [Release notes](https://docs.docker.com/desktop/release-notes/#41010) · [Windows](https://docs.docker.com/desktop/setup/install/windows-install/) |
 | Postman, Git/GitHub, Mermaid | Postman Desktop dòng `12.x`, Git `2.x`, GitHub để quản lý phiên bản khi người dùng giao, Mermaid cú pháp flowchart và sequence diagram | Postman có tài liệu dòng 12 và ứng dụng Desktop. Mermaid ghi tài liệu cú pháp dùng trong lab. Chốt build công cụ địa phương và renderer khi chuẩn bị môi trường. [Postman](https://learning.postman.com/docs/getting-started/installation/install-app/) · [Git](https://git-scm.com/downloads) · [Mermaid](https://mermaid.js.org/syntax/sequenceDiagram.html) |
 
-## Môi trường Phase 1 cần xác minh
+## Môi trường kiểm tra ở 02A
 
-- Phase 0 phát hiện Git `2.53.0.windows.2`, Node.js `20.18.0` và Java `25.0.2` trên `PATH`. Node hiện tại thấp hơn mức Vite công bố cho nhánh 20. Chưa thấy lệnh `docker` trên `PATH`. Kiểm tra công cụ thực tế và chốt runtime Java/Node khi được giao nhiệm vụ môi trường.
-- Xác nhận máy Windows đáp ứng điều kiện Docker Desktop và có thể dùng Linux containers. Dự trù 16 GB RAM máy host và 15 GB dung lượng trống cho image/build/cache. Đây là ngân sách đề xuất cho cả lab, kiểm tra thực tế trước khi cố định giới hạn tài nguyên.
-- Kiểm tra CPU/kiến trúc, khả năng dùng WSL 2, xung đột port 443, phân giải `.test`, đồng hồ hệ thống và nơi đặt CA, truststore Java, secret. Dùng browser desktop hiện đại và profile riêng cho thực nghiệm.
-- Chốt tag/digest image và runtime JDK theo kiến trúc máy. Đọc lại thông báo bảo mật nhà phát hành khi chuẩn bị kéo image. Với image Keycloak, xác minh bản Java thực tế trong image đã chọn.
-- Kiểm chứng discovery, issuer, TLS từ browser và từ các service tới gateway, `S256` cho confidential client, audience mapper, custom cookie Back-Channel Logout, Logout Token claims thực tế, refresh rotation, quyền audit và React build. Các phiên bản trên là kết luận về tương thích theo tài liệu và đề xuất cần smoke test tại lab.
+| Hạng mục | Quan sát | Phạm vi sử dụng |
+| --- | --- | --- |
+| Windows và PowerShell | Windows 11 Home Single Language x64, build 26300, PowerShell 5.1.26100.9818 | TV1. Chạy script bằng `RemoteSigned` cho tiến trình riêng nếu cần. |
+| WSL và ảo hóa | WSL 2.4.11.0, mặc định version 2, distro `docker-desktop` đang chạy dưới tài khoản Windows. CIM thấy hypervisor đang hoạt động. Xác minh khả năng chạy bằng Docker Engine Linux. | TV1 đủ điều kiện chạy. Docker công bố yêu cầu WSL tối thiểu 2.1.5. [Docker Windows](https://docs.docker.com/desktop/setup/install/windows-install/). |
+| Docker | Desktop 4.101.0.247714, Engine client/server 29.10.1 linux x86_64 ở server, Compose 5.8.1, context `desktop-linux`. | TV1 đã có Docker. Thêm thư mục Docker vào PATH của phiên shell khi thiếu CLI/credential helper. |
+| RAM và ổ đĩa | 31,71 GiB RAM, trống 10,52 GiB tại thời điểm đo. Ổ hệ thống trống 15,40 GiB, ổ workspace trống 67,14 GiB trước pull. | TV1 giữ dung lượng cho Docker cache và theo dõi ổ chứa dữ liệu Docker. |
+| Cổng | 443, 8443, 8080, 9000 chưa có listener lúc kiểm tra host. 5432 host đã nghe trên IPv4/IPv6. | Gateway chỉ publish loopback 443. PostgreSQL dùng 5432 trong mạng Compose. 8080/9000 của Keycloak và 9443 audit chỉ nội bộ. |
+| DNS và TLS | Năm hostname `.test` chưa phân giải trên host khi kiểm tra. Có `keytool`, OpenSSL đi kèm Git và script tạo CA cục bộ. | TV1 dùng smoke check theo hostname với CA riêng. Browser/Java cần cấu hình trust theo phần tích hợp và quyền của người dùng. |
+| Git | 2.53.0.windows.2 | Đủ cho cả nhóm. |
+| Java và Maven | Java/javac 25.0.2, có `keytool`. Chưa thấy `mvn` trên PATH. Java trong image Keycloak là Red Hat OpenJDK 21.0.13.1+2. | TV1 chạy image. TV2 chọn Temurin 21 theo chuẩn nhóm, dùng Maven Wrapper hoặc Maven 3.10.2. |
+| Node và npm | Node 20.18.0, npm 10.8.2. Node hiện tại chạy smoke check độc lập, thấp hơn mức Vite yêu cầu cho nhánh 20. | TV2/TV3 dùng Node 24.23.0 LTS cho Vite. |
+
+### Cài đặt theo vai trò nếu cần
+
+- TV1 đã có Docker Desktop/WSL. Nếu kiểm tra trên máy khác, cài WSL theo hướng dẫn Windows, kiểm `wsl --version` và cập nhật bằng `wsl --update` khi cần. Tải Docker Desktop cho Windows, chọn WSL 2 và Linux containers, rồi kiểm `docker version` và `docker compose version`. [Microsoft WSL](https://learn.microsoft.com/en-us/windows/wsl/install) · [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/).
+- TV2 tải Temurin Windows x64 JDK 21, đặt `JAVA_HOME` tới thư mục JDK mới và ưu tiên bin của JDK này khi build. Dùng Maven Wrapper khi module có wrapper; nếu cần Maven riêng, giải nén bản 3.10.2 và thêm `bin` vào PATH. Kiểm `java -version`, `javac -version`, `mvn -version` hoặc `mvnw.cmd -version`. [Temurin](https://adoptium.net/support/) · [Maven](https://maven.apache.org/download.cgi).
+- TV2/TV3 tải Node 24.23.0 LTS Windows x64, kiểm `node --version` và `npm.cmd --version` trong terminal mới. TV3 có thể dùng Postman Desktop v12 cho test API sau khi TV2 bàn giao. [Node.js](https://nodejs.org/en/blog/release/v24.23.0) · [Postman](https://learning.postman.com/docs/getting-started/installation/install-app/).
+
+## Môi trường kiểm tra ở 02B
+
+Máy TV1 chạy Temurin 17.0.21.1 với `javac` và `keytool`, Node 24.23.0, npm 11.21.3, Docker Engine 29.10.1 và Compose 5.8.1. Smoke HTTPS Java đã chạy trên Temurin 17. Chuẩn build BFF là Temurin 21. JDK 21 và Maven chưa xác minh trên PATH của phiên này. [Kết quả kiểm chứng](DEPLOYMENT.md#kết-quả-02b-ngày-05122026)
