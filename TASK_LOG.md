@@ -35,3 +35,64 @@
 - Xác minh có thể đọc repository `tuyennt-hust/SSO-PrjATTT` và Git chưa thấy ref nào trên remote lúc kiểm tra. Khởi tạo `main` tại thư mục dự án, bổ sung URL clone và lệnh chuyển nhánh cho từng thành viên trong [README](README.md).
 - Chuẩn bị snapshot Phase 0 gồm 42 tệp tài liệu, placeholder và `.gitignore`. Tệp báo cáo Word trong thư mục cha nằm ngoài snapshot. Kế hoạch bàn giao dùng cùng snapshot cho `main` và ba nhánh trong [quy trình Git](docs/GIT_WORKFLOW.md).
 - Giữ 29 test case ở trạng thái `NOT RUN`. Snapshot chỉ gồm tài liệu và cấu trúc Phase 0.
+
+## 05/12/2026 · Nhiệm vụ 02A · Environment & Identity Infrastructure
+
+- Bắt đầu Phase 1 trên `feat/tv1-identity-infrastructure` từ `ba0244c`. Working tree sạch lúc bắt đầu. Đối chiếu `origin` chính thức, cả bốn nhánh GitHub vẫn trỏ cùng commit tại thời điểm kiểm tra.
+- Xác minh Windows/WSL 2 và Docker Linux dưới tài khoản Windows. Phân loại công cụ cần cho TV1, TV2 và TV3, ghi điều kiện cổng, RAM, ổ đĩa, DNS và TLS. Đối chiếu lại phiên bản nguồn chính thức. [Bộ công nghệ](docs/TECH_STACK.md).
+- Tạo Compose đã pin digest, mẫu biến môi trường, Nginx, realm và công cụ khởi tạo TLS/smoke check. `.env` thật và vật liệu TLS nằm trong đường dẫn đã được Git ignore. Cổng công bố của lab chỉ là `127.0.0.1:443`.
+- Đã chạy `compose config --quiet`, `nginx -t`, kiểm ba container healthy, HTTPS bằng CA lab, Discovery/JWKS, issuer, S256 công bố và giới hạn Admin REST qua gateway. Admin CLI đối chiếu realm, ba client, URI, cấu hình PKCE, audience, logout, fixture và role. Sau khi tạo lại container với volume cũ, realm được giữ. Chuyển Keycloak sang local cache phù hợp một instance sau khi cấu hình cache cluster báo phân vùng trong lần recreate.
+- Cập nhật bàn giao cho TV2/TV3. Chờ quyền cấu hình Windows hosts/trust nếu cần truy cập browser, sau đó nối Student BFF, truststore Java và hoàn thiện audit theo mốc tích hợp. Giữ 29 test case `NOT RUN`. [Triển khai](docs/DEPLOYMENT.md) · [Hợp đồng](docs/API_CONTRACT.md).
+- Thay đổi 02A ở working tree để người dùng và ChatGPT Project ATTT duyệt. Chưa commit, push hoặc merge.
+
+## 05/12/2026 · Nhiệm vụ 02W · Git Worktree Setup
+
+- ChatGPT Project ATTT nghiệm thu `PASS` theo kết quả bàn giao. Ba workspace được xác minh ở `ba0244c` gồm `HUST-SSO-LAB` cho TV1, `HUST-SSO-TV2` cho TV2 và `HUST-SSO-TV3` cho TV3. Hai worktree mới sạch và dùng cùng Git common directory với TV1.
+- Đối chiếu đủ 12 tệp 02A, staged/unstaged diff và danh sách untracked. Các dấu vân tay trước và sau trùng nhau. Docker giữ cùng container, thời điểm khởi động và số lần restart. 02W không commit, push hoặc merge.
+
+## 05/12/2026 · Nhiệm vụ 02B · Infrastructure Finalization & Handover
+
+- Xác minh ba dịch vụ healthy, Compose hợp lệ, Nginx đúng cú pháp, cổng host chỉ publish loopback 443 và năm hostname phân giải đúng trên Docker edge. Qua TLS, Discovery nội bộ trả 200, audit nội bộ chưa xác thực trả 401 và route audit qua host trả 404.
+- Cập nhật `infrastructure/setup-local.ps1` để xác minh chuỗi chứng chỉ và cả năm hostname khi tạo bộ mới hoặc dùng lại bộ cũ. Bổ sung smoke Node cho cả năm origin và thêm `infrastructure/CheckJavaHttps.java` kiểm Discovery bằng truststore PKCS12. Syntax PowerShell/Node hợp lệ. Hai lượt setup bảo toàn SHA-256 của `.env` và bốn tệp TLS hiện có. Java 17 trả HTTP 200 qua TLS 1.3 với CA lab và ánh xạ DNS riêng cho JVM.
+- Đối chiếu Discovery, issuer, JWKS, client, policy realm, role và required action TOTP với runtime. Rà soát 13 tệp bàn giao cùng quy tắc ignore. Giá trị biến bí mật cục bộ và private key vắng mặt trong tập này theo phép đối chiếu.
+- Cập nhật README, tài liệu triển khai, công nghệ và API contract để bàn giao TV2/TV3. Windows chưa phân giải hostname và chưa tin CA. Chrome tái hiện hai lỗi độc lập. Người dùng chọn giữ nguyên hosts và trust store Windows. Temurin 21 cho 03B chưa xác minh. Đăng nhập qua BFF và tích hợp audit/Visualizer chờ mốc tương ứng. [Triển khai](docs/DEPLOYMENT.md) · [Hợp đồng API](docs/API_CONTRACT.md)
+- Kiểm tra 53 liên kết nội bộ và anchor. Bộ TLS dở trong fixture tạm bị từ chối trước khi ghi `.env`. Sau thay đổi, Compose, realm JSON, mẫu `.env` và hai cấu hình Nginx vẫn khớp SHA-256 đã lưu ở 02W.
+- `TC01`–`TC29` giữ `NOT RUN`. TV2/TV3 sạch, `main` giữ `ba0244c` và cấu hình tác giả Git khớp preflight. `git diff --check` đạt và 13 tệp bàn giao đang ở working tree để review.
+
+## 05/12/2026 · Nhiệm vụ 02B-FIX · Local DNS & Browser Trust
+
+- Người dùng chọn phương án A. Đi qua cơ chế nâng quyền Windows để bổ sung đúng khối năm tên lab vào hosts. Giữ bản sao `%LOCALAPPDATA%\HUST-SSO-Lab\02B-FIX\hosts-before.bak` với SHA-256 `CE2DEAFC927665458C83699940EA6C9423ABAC014A5AE54D46D3F2E751AB54E3`. Đối chiếu byte xác nhận tệp hosts mới giữ nguyên bản gốc và chỉ có khối bổ sung. Cả năm tên phân giải về loopback và kết nối TCP 443.
+- Kiểm tra CA công khai, SAN, chuỗi gateway, thời hạn và quyền khóa ký. Khóa CA có quyền đọc cho `BUILTIN\Users` và quyền sửa cho `Authenticated Users` do thừa hưởng ACL. Dừng bước nhập CA. CA vắng mặt ở cả hai Windows Root store. Chrome headless dùng resolver và TLS mặc định, báo `ERR_CERT_AUTHORITY_INVALID` ở năm origin, Discovery và JWKS.
+- Compose, `nginx -t`, OIDC Discovery/JWKS và issuer đều đạt regression. Node kết nối bằng DNS Windows và CA lab. Java 17 kết nối bằng DNS Windows và PKCS12 tạm, trả HTTP 200 qua TLS 1.3. Ba container tiếp tục healthy. `TC01`–`TC29` giữ `NOT RUN`.
+- Cập nhật README, triển khai và nhật ký với bằng chứng 02B-FIX và cách hoàn tác. `setup-local.ps1` tiếp tục là bước khởi tạo vật liệu TLS của dự án. Phần trust còn mở cho đến khi xử lý khóa CA và xác nhận lại chứng chỉ cụ thể. Temurin 21 và Maven chưa xác minh trên PATH. [Triển khai và hoàn tác](docs/DEPLOYMENT.md#hoàn-tác-dns-và-trust)
+
+## 05/12/2026 · Nhiệm vụ 02B-FIX2 · CA Security Hardening & Certificate Rotation
+
+- Tái hiện setup cũ chấp nhận khóa có ACL kế thừa chứa nhóm người dùng rộng. Windows từ chối quyền `WRITE_DAC` của tài khoản vận hành trên thư mục và hai khóa cũ. Chưa có bằng chứng khóa đã bị lấy, song bộ CA cũ không đủ điều kiện để thiết lập trust.
+- Setup từ chối bộ TLS có ACL hoặc owner không an toàn. Chế độ `-PrepareRotation` tạo bộ mới trong thư mục bảo vệ, chỉ cấp quyền cho tài khoản vận hành và `SYSTEM`. Chạy lại giữ nguyên SHA-256 của bộ đang chạy và bộ ứng viên. Chuỗi, cặp cert/key, năm SAN, Nginx syntax với bind mount ứng viên và quyền đọc CA công khai của Keycloak đều được kiểm tra.
+- Tạo PKCS12 từ CA công khai mới, lưu passphrase dưới DPAPI của người vận hành. Đã đối chiếu bản sao rollback được bảo vệ với bộ TLS cũ và lưu ACL trước thao tác. Chuyển bộ TLS đang phục vụ chờ xác nhận UAC. Current User trust và browser với CA mới chưa chạy. [Quy trình xoay vòng](docs/DEPLOYMENT.md#chuẩn-bị-xoay-vòng-tls)
+- Trên bộ đang phục vụ, Windows DNS đạt 5/5, Node và Docker nội bộ xác minh HTTPS, Java trả HTTP 200 qua TLS 1.3, ba container tiếp tục healthy. Postflight kiểm tra 13 tệp, hai worktree sạch, cấu hình tác giả và `main` giữ nguyên, `TC01`–`TC29` vẫn `NOT RUN`.
+- Tại lần tiếp nối, ACL của chín đối tượng TLS cũ khớp bản lưu và hai thư mục chứa bộ ứng viên và rollback vẫn chặn kế thừa. Đã trình phạm vi `WRITE_DAC` cần Administrator và chuẩn bị lệnh nâng quyền, chuyển TLS và rollback. Kiểm tra cú pháp các lệnh chuẩn bị đạt. Thay đổi hệ thống vẫn chờ xác nhận UAC cụ thể.
+- Sau khi người dùng phê duyệt, một tiến trình UAC sửa DACL của đúng chín đối tượng. Kiểm tra owner của từng đối tượng giữ nguyên. Xác minh tài khoản vận hành mở được hai khóa cũ sau hardening và hai khóa mới tại vị trí cuối. Hai khóa mới chỉ cấp quyền cho tài khoản vận hành và `SYSTEM`. Rollback và bộ cũ nằm trong vùng bảo vệ.
+- Lần chuyển đầu tiên đã rollback và xác minh lại bộ cũ vì kiểm tra mount chỉ nhận dấu `/` trong khi Docker trả đường dẫn Windows. Sửa phép kiểm tra và triển khai lại cùng bộ ứng viên. Nginx phục vụ đúng chứng chỉ mới trên năm origin. Keycloak nạp lại CA công khai mới. PostgreSQL giữ container và thời điểm khởi động. Node, Discovery, JWKS, issuer, Java HTTP 200 qua TLS 1.3 và Docker internal HTTPS HTTP 200 đều đạt. Ba container healthy.
+- CA mới tại `secrets/tls/lab-ca.crt` giữ SHA-256 `B3EB2BE7745E2CD71092E0FC9A3BD242ED84195B182E1C90ED11042747E1BC2B` và thumbprint `CDA04D9EF68CFB74FD7E7BB748D25710CF56BBD2`. Dừng tại `WAITING FOR CA APPROVAL`. Cả hai Windows Root store vẫn vắng CA lab và `TC01`–`TC29` giữ `NOT RUN`.
+- Sau khi người dùng xác nhận fingerprint, kiểm tra lại tệp CA công khai, ACL của hai khóa và chứng chỉ đang phục vụ trên cả năm tên. Nhập đúng một CA đã xác nhận vào `Cert:\CurrentUser\Root`. Đối chiếu trước và sau xác nhận các mục khác và `LocalMachine\Root` giữ nguyên. CA cũ vắng mặt ở cả hai kho. Windows hosts giữ nguyên.
+- Chrome 158.0.8127.108 với phân giải và xác minh TLS mặc định báo `secure` qua TLS 1.3 trên cả năm origin. Root IdP trả 404, ba RP trả 502 và Visualizer trả 503. Discovery và JWKS trả 200, issuer khớp và JWKS có khóa. Java qua PKCS12 riêng, Docker internal HTTPS, Node, Compose, Nginx và container health đạt.
+- Nghiệm thu `02B-FIX2` PASS trong phạm vi hạ tầng. Đã cập nhật README và tài liệu triển khai, gồm thumbprint chính xác để gỡ CA đã thêm và vị trí bản sao lưu hosts. Hai worktree TV2/TV3 sạch và 29 test case chính thức giữ `NOT RUN`. [Kết quả và hoàn tác](docs/DEPLOYMENT.md#kết-quả-02b-fix2)
+
+## 05/12/2026 · Nhiệm vụ 02C và 02C-FIX
+
+- 02C kết luận `FIX REQUIRED BEFORE COMMIT` với F01 là blocker. Các finding còn lại gồm F02 ghi `.env` trực tiếp, F03 bộ TLS dùng lại thiếu kiểm cặp khóa, F04 listener audit thiếu default reject, F05 thiếu điều kiện callback BFF và F06 thiếu bước kiểm mount và mốc kết thúc rollback.
+- F01/F02 bổ sung ACL ngay lúc tạo tệp tạm, kiểm owner, ACL và tám credential literal trước khi công bố nguyên tử. Fixture giả lập xác nhận tạo mới, chạy lại giữ byte, từ chối thiếu biến, lỗi cú pháp, nội suy và ACL rộng, giữ tệp đích khi có xung đột, dọn staging sau lỗi. `.env` thật đủ biến và giữ nguyên byte. Tài khoản vận hành thiếu `WRITE_DAC` và `WRITE_OWNER` trên tệp thật. Khắc phục ACL của tệp này chờ phê duyệt UAC riêng.
+- F03 dùng chung phép kiểm loại tệp, ACL, hai cặp cert/key riêng biệt, chuỗi, thời hạn và năm tên. Bộ hiện hành đạt kiểm tra chỉ đọc. Fixture cách ly từ chối tệp thiếu, khóa sai và khóa dùng chung. CA đang dùng giữ fingerprint cũ.
+- F04 thêm default reject và kiểm Host cho audit nội bộ. `nginx -t` đạt trước reload gateway. Route hợp lệ yêu cầu xác thực (401), Host sai trả 421 và SNI khác bị từ chối khi bắt tay. Audit qua host trả 404 và gateway chỉ publish loopback 443.
+- F05 ghi rõ alias `edge` và port 8080 cho BFF ở worktree TV2. F06 ghi đối chiếu nguồn, đích, read-only, chuẩn hóa đường dẫn Windows và điều kiện kết thúc rollback. Các bản sao rollback hiện có được giữ lại. [Hợp đồng](docs/API_CONTRACT.md#kết-nối-bff-với-gateway) · [Runbook](docs/DEPLOYMENT.md#kiểm-tra-bind-mount-sau-rotation-và-rollback)
+- Review lại Standards và Spec. Đã xử lý nội suy credential và tách khóa CA/gateway phát hiện trong lượt review. Trường hợp ngắt tiến trình cưỡng bức giữa các lần chuyển tệp TLS vẫn có thể để lại bộ thiếu. Setup sẽ từ chối bộ đó khi chạy lại. DNS 5/5, Chrome 7/7, Node, Java, Docker Discovery/JWKS và ba container healthy. `TC01`–`TC29` giữ `NOT RUN`. F01 dừng tại checkpoint phê duyệt UAC cho tệp thật.
+- Sau khi người dùng xác nhận đường dẫn `.env` trong repo, một tiến trình PowerShell qua UAC đổi owner và DACL của đúng tệp này. Lưu metadata ACL cũ tại `secrets/tls/02c-fix-env-acl-before.sddl` trong vùng bảo vệ ngoài Git. Owner khớp SID tài khoản vận hành, chặn kế thừa, chỉ còn tài khoản này và `SYSTEM` có ACE cho phép. Đối chiếu SHA-256 trước và sau xác nhận toàn bộ byte giữ nguyên. Quyền rộng trước đây là rủi ro lịch sử. Kết quả kiểm tra hiện tại không xác định được credential đã từng bị sao chép hay chưa.
+- Bằng PowerShell thường, tài khoản vận hành mở được `.env`, kiểm đủ tám credential và chạy lại setup thành công. `.env` và bốn tệp TLS giữ nguyên SHA-256. `docker compose --env-file .env config --quiet` đạt. Cả ba container giữ nguyên thời điểm khởi động và tiếp tục healthy.
+- F01–F06 đã đóng. Tập 15 tệp qua kiểm tra Git và rà credential. TV2/TV3 sạch, Git author và HEAD/`main` giữ nguyên, `TC01`–`TC29` vẫn `NOT RUN`. Kết quả `READY FOR COMMIT APPROVAL`.
+
+## 05/12/2026 · Nhiệm vụ 02D · TV1 Commit & Push
+
+- Preflight xác nhận TV1 ở `feat/tv1-identity-infrastructure`, HEAD `ba0244c`, với 5 tệp modified, 10 untracked và 0 staged. TV2 và TV3 sạch. `main` và bốn ref GitHub được kiểm tra đều ở `ba0244c`. Cấu hình Git author khớp checkpoint 02C-FIX và `git diff --check` đạt.
+- Phạm vi bàn giao gồm 15 tệp đã duyệt. Commit và push chỉ áp dụng cho nhánh TV1 sau khi audit Git index đạt. Báo cáo 02D ghi SHA và kết quả xác minh remote sau thao tác.
