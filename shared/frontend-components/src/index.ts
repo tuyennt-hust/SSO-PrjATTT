@@ -121,6 +121,35 @@ export {
   type ForbiddenStateProps,
 } from './components/auth/ForbiddenState';
 
+// BFF Session & CSRF Client (memory-only CSRF proof, zero token storage)
+export {
+  BffHttpError,
+  bffFetch,
+  bffGet,
+  bffPost,
+  fetchBffSession,
+  getMemoryCsrfProof,
+  readXsrfCookie,
+  resolveCsrfProof,
+  setMemoryCsrfProof,
+  type BffFetchOptions,
+  type CsrfProof,
+} from './bff/bffClient';
+export {
+  useBffSession,
+  type BffSessionErrorInfo,
+  type UseBffSessionOptions,
+  type UseBffSessionResult,
+} from './bff/useBffSession';
+export {
+  SESSION_STATE_TO_BADGE,
+  type BffErrorPayload,
+  type BffLogoutResponse,
+  type BffSessionResponse,
+  type BffSessionState,
+  type BffUserSummary,
+} from './bff/types';
+
 // Labeled Synthetic Academic Fixtures
 export {
   HUST_COURSE_FIXTURES,

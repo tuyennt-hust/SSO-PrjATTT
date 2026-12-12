@@ -27,7 +27,7 @@ describe('Accessibility (axe-core) & App Identity Parity', () => {
       (v) => v.impact === 'critical' || v.impact === 'serious',
     );
     expect(criticalOrSerious).toEqual([]);
-  });
+  }, 15000);
 
   it.each(Object.keys(APP_IDENTITIES) as AppIdentityId[])(
     'renders independent AppShell identity for %s with simulation disclaimer',

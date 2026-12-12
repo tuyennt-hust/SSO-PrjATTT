@@ -1,0 +1,52 @@
+server:
+  port: 8080
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        name: __Host-hust-elearning
+        http-only: true
+        secure: true
+        same-site: lax
+        path: /
+
+lab:
+  bff:
+    app-id: elearning
+    registration-id: elearning
+    origin: https://elearning.hust-sso.test
+    cookie-name: __Host-hust-elearning
+    visualizer-origin: https://visualizer.hust-sso.test
+    issuer-uri: https://idp.hust-sso.test/realms/hust-sso-lab
+    end-session-uri: https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/logout
+
+spring:
+  application:
+    name: elearning-bff
+  security:
+    oauth2:
+      client:
+        registration:
+          elearning:
+            provider: keycloak
+            client-id: elearning
+            client-secret: ${LAB_ELEARNING_CLIENT_SECRET:local-dev-placeholder}
+            authorization-grant-type: authorization_code
+            redirect-uri: https://elearning.hust-sso.test/login/oauth2/code/elearning
+            scope:
+              - openid
+              - profile
+        provider:
+          keycloak:
+            authorization-uri: https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/auth
+            token-uri: https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/token
+            jwk-set-uri: https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/certs
+            user-info-uri: https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/userinfo
+            user-name-attribute: preferred_username
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
