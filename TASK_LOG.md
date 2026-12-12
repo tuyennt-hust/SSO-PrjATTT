@@ -96,3 +96,22 @@
 
 - Preflight xác nhận TV1 ở `feat/tv1-identity-infrastructure`, HEAD `ba0244c`, với 5 tệp modified, 10 untracked và 0 staged. TV2 và TV3 sạch. `main` và bốn ref GitHub được kiểm tra đều ở `ba0244c`. Cấu hình Git author khớp checkpoint 02C-FIX và `git diff --check` đạt.
 - Phạm vi bàn giao gồm 15 tệp đã duyệt. Commit và push chỉ áp dụng cho nhánh TV1 sau khi audit Git index đạt. Báo cáo 02D ghi SHA và kết quả xác minh remote sau thao tác.
+
+## 11/12/2026 · Nhiệm vụ 02E · Đồng bộ nhánh sau PR #1
+
+- Xác minh baseline tại `D:\ATTT\HUST-SSO-TV2` trên nhánh `feat/tv2-applications` ở commit `188b8e0f5d9acd5ba099712d6462987cef7b8459` (*Merge pull request #1 from tuyennt-hust/feat/tv1-identity-infrastructure*), working tree sạch trước khi triển khai Phase 2 (TV2).
+
+## 11/12/2026 · Nhiệm vụ 03A · Shared Design System & Frontend Foundation (TV2)
+
+- **Phạm vi thực hiện:** Chỉ sửa trong `shared/frontend-components/`, `applications/{student-portal,elearning,digital-library}/frontend/` và `TASK_LOG.md` của worktree `D:\ATTT\HUST-SSO-TV2`. Không chạm `visualizer/`, `infrastructure/`, `identity-provider/` hay file cấu hình root; không tạo BFF, không gọi OIDC/Keycloak, không lưu token và không có form nhập mật khẩu.
+- **Nghiên cứu & công cụ thiết kế:** Chạy `ui-ux-pro-max` sinh `shared/frontend-components/design-system/hust-sso-lab/{MASTER.md,tokens.json,tokens.css}` và ghi nhận tinh chỉnh Waseda × Keio × HUST (nền giấy ấm `#FAF9F6`, crimson `#8F1D2C`, navy `#1E3A5F`, font `Be Vietnam Pro` / `Newsreader` / `JetBrains Mono` đóng gói qua `@fontsource/*`, icon `lucide-react`) trong `RESEARCH_NOTES.md`.
+- **Sản phẩm kỹ thuật:**
+  - Gói `@hust-sso/ui` tại `shared/frontend-components/` gồm token TS/CSS, 4 `AppIdentity` (`student-portal`, `elearning`, `digital-library`, `sso-visualizer`), `ThemeProvider`, đầy đủ Layout/Inputs/Data/Feedback/Auth UI Primitives (props & callbacks only), fixture giả lập có nhãn rõ (`academicFixtures.ts`), và tài liệu hướng dẫn [SHARED_DESIGN_SYSTEM.md](shared/frontend-components/docs/SHARED_DESIGN_SYSTEM.md).
+  - Dev Showcase Playground (`showcase/index.html`, `src/showcase/ShowcaseApp.tsx`) tách khỏi barrel export sản phẩm `src/index.ts`.
+  - Ba khung frontend độc lập cho `student-portal`, `elearning`, `digital-library` tiêu thụ `@hust-sso/ui` và build riêng biệt bằng Vite `8.4.1` + React `19.3.0`.
+- **Kiểm chứng & Impeccable audit:**
+  - `tsc --noEmit` (0 lỗi), `eslint .` (0 lỗi, gồm `jsx-a11y`), `vitest run` (`4/4` files, `17/17` tests pass, gồm kiểm tra `axe-core` trên `ShowcaseApp` và xác minh tách `ShowcaseApp` khỏi `dist/index.js`).
+  - Build thư viện `@hust-sso/ui`, `build:showcase` và build độc lập cả 3 RP frontend đều đạt (`exit 0`).
+  - Quét `impeccable detect` trên mã nguồn (`0` phát hiện) và trên Showcase render thật qua Puppeteer ở 4 viewport (`390x844`, `768x1024`, `1024x768`, `1440x900`). Lượt 1 phát hiện và đã sửa: `nested-cards`, `tiny-text` (`11px` → `12px`), `text-overflow` ở `1024px`, hamburger button ở desktop, wrap header ở `390px`, `unbalanced-heading` và `body-text-viewport-edge` ở `768px`. Lượt cuối đạt `0` lỗi / `0` cảnh báo trên cả 4 viewport (còn `1` advisory `em-dash-overuse` do chuỗi nhãn `"HUST SSO Lab — Academic Simulation System"`).
+  - Lưu ý kỹ năng: `mattpocock-skills` (`tdd`, `code-review`) chưa được cài đặt trong registry `.agents/skills` trên máy; đã áp dụng quy trình TDD và tự rà soát mã nguồn thay thế và ghi rõ trong báo cáo.
+- **Trạng thái kiểm thử chính thức & Git:** `TC01`–`TC29` giữ nguyên `NOT RUN`. Không stage, commit, push, merge hay clean; chờ duyệt thiết kế và bước tích hợp BFF ở Task `03B`.
