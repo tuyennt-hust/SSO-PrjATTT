@@ -96,3 +96,43 @@
 
 - Preflight xác nhận TV1 ở `feat/tv1-identity-infrastructure`, HEAD `ba0244c`, với 5 tệp modified, 10 untracked và 0 staged. TV2 và TV3 sạch. `main` và bốn ref GitHub được kiểm tra đều ở `ba0244c`. Cấu hình Git author khớp checkpoint 02C-FIX và `git diff --check` đạt.
 - Phạm vi bàn giao gồm 15 tệp đã duyệt. Commit và push chỉ áp dụng cho nhánh TV1 sau khi audit Git index đạt. Báo cáo 02D ghi SHA và kết quả xác minh remote sau thao tác.
+
+## 11/12/2026 · Nhiệm vụ 02E · Đồng bộ nhánh sau PR #1
+
+- Xác minh baseline tại `D:\ATTT\HUST-SSO-TV2` trên nhánh `feat/tv2-applications` ở commit `188b8e0f5d9acd5ba099712d6462987cef7b8459` (*Merge pull request #1 from tuyennt-hust/feat/tv1-identity-infrastructure*), working tree sạch trước khi triển khai Phase 2 (TV2).
+
+## 11/12/2026 · Nhiệm vụ 03A · Shared Design System & Frontend Foundation (TV2)
+
+- **Phạm vi thực hiện:** Chỉ sửa trong `shared/frontend-components/`, `applications/{student-portal,elearning,digital-library}/frontend/` và `TASK_LOG.md` của worktree `D:\ATTT\HUST-SSO-TV2`. Không chạm `visualizer/`, `infrastructure/`, `identity-provider/` hay file cấu hình root; không tạo BFF, không gọi OIDC/Keycloak, không lưu token và không có form nhập mật khẩu.
+- **Nghiên cứu & công cụ thiết kế:** Chạy `ui-ux-pro-max` sinh `shared/frontend-components/design-system/hust-sso-lab/{MASTER.md,tokens.json,tokens.css}` và ghi nhận tinh chỉnh Waseda × Keio × HUST (nền giấy ấm `#FAF9F6`, crimson `#8F1D2C`, navy `#1E3A5F`, font `Be Vietnam Pro` / `Newsreader` / `JetBrains Mono` đóng gói qua `@fontsource/*`, icon `lucide-react`) trong `RESEARCH_NOTES.md`.
+- **Sản phẩm kỹ thuật:**
+  - Gói `@hust-sso/ui` tại `shared/frontend-components/` gồm token TS/CSS, 4 `AppIdentity` (`student-portal`, `elearning`, `digital-library`, `sso-visualizer`), `ThemeProvider`, đầy đủ Layout/Inputs/Data/Feedback/Auth UI Primitives (props & callbacks only), fixture giả lập có nhãn rõ (`academicFixtures.ts`), và tài liệu hướng dẫn [SHARED_DESIGN_SYSTEM.md](shared/frontend-components/docs/SHARED_DESIGN_SYSTEM.md).
+  - Dev Showcase Playground (`showcase/index.html`, `src/showcase/ShowcaseApp.tsx`) tách khỏi barrel export sản phẩm `src/index.ts`.
+  - Ba khung frontend độc lập cho `student-portal`, `elearning`, `digital-library` tiêu thụ `@hust-sso/ui` và build riêng biệt bằng Vite `8.4.1` + React `19.3.0`.
+- **Kiểm chứng & Impeccable audit:**
+  - `tsc --noEmit` (0 lỗi), `eslint .` (0 lỗi, gồm `jsx-a11y`), `vitest run` (`4/4` files, `17/17` tests pass, gồm kiểm tra `axe-core` trên `ShowcaseApp` và xác minh tách `ShowcaseApp` khỏi `dist/index.js`).
+  - Build thư viện `@hust-sso/ui`, `build:showcase` và build độc lập cả 3 RP frontend đều đạt (`exit 0`).
+  - Quét `impeccable detect` trên mã nguồn (`0` phát hiện) và trên Showcase render thật qua Puppeteer ở 4 viewport (`390x844`, `768x1024`, `1024x768`, `1440x900`). Lượt 1 phát hiện và đã sửa: `nested-cards`, `tiny-text` (`11px` → `12px`), `text-overflow` ở `1024px`, hamburger button ở desktop, wrap header ở `390px`, `unbalanced-heading` và `body-text-viewport-edge` ở `768px`. Lượt cuối đạt `0` lỗi / `0` cảnh báo trên cả 4 viewport (còn `1` advisory `em-dash-overuse` do chuỗi nhãn `"HUST SSO Lab — Academic Simulation System"`).
+  - Lưu ý kỹ năng: `mattpocock-skills` (`tdd`, `code-review`) chưa được cài đặt trong registry `.agents/skills` trên máy; đã áp dụng quy trình TDD và tự rà soát mã nguồn thay thế và ghi rõ trong báo cáo.
+- **Trạng thái kiểm thử chính thức & Git:** `TC01`–`TC29` giữ nguyên `NOT RUN`. Không stage, commit, push, merge hay clean; chờ duyệt thiết kế và bước tích hợp BFF ở Task `03B`.
+
+## 12/12/2026 · Nhiệm vụ 03B · Tích hợp 3 RP Frontend với Spring Boot BFF & Luồng Auth/CSRF (TV2)
+
+- **Phạm vi thực hiện & rà soát tiền điều kiện:**
+  - Kiểm tra worktree `D:\ATTT\HUST-SSO-TV2` trên nhánh `feat/tv2-applications` (sau commit `e960b56`): trước khi làm `03B`, `shared/backend-core/` và `applications/*/backend/` chưa có mã nguồn Spring Boot. Sau khi xác nhận với người dùng, đã dựng trọn bộ `shared/backend-core` + 3 BFF Spring Boot `4.1.3` (Java 21 bytecode, giữ nguyên route theo `docs/API_CONTRACT.md`) và tích hợp với cả 3 frontend.
+  - Chỉ sửa/tạo trong `shared/frontend-components/`, `shared/backend-core/`, `applications/{student-portal,elearning,digital-library}/{frontend,backend}/` và `TASK_LOG.md`. Không sửa `visualizer/`, `infrastructure/`, `identity-provider/`, file cấu hình root, `.env` hay khóa TLS từ `HUST-SSO-LAB`.
+- **Shared BFF Session & CSRF Client (`@hust-sso/ui`):**
+  - Bổ sung [bffClient.ts](shared/frontend-components/src/bff/bffClient.ts), [useBffSession.ts](shared/frontend-components/src/bff/useBffSession.ts) và [types.ts](shared/frontend-components/src/bff/types.ts), export qua [index.ts](shared/frontend-components/src/index.ts) (giữ `ShowcaseApp` ngoài barrel production).
+  - `useBffSession` gọi `GET /api/session` với `credentials: 'include'`, tự re-validate có debounce trên `window.focus` và `visibilitychange` để phát hiện SLO/hết hạn chéo RP; ánh xạ đầy đủ `loading`, `authenticated` (`active`), `unauthenticated` (`inactive`), `expired` (`401`), `idp_unavailable` (`502`/`503`/`504`) và `forbidden` (`403`).
+  - `bffFetch` / `bffPost` chỉ lưu CSRF proof trong bộ nhớ JS (hoặc đọc fallback cookie `XSRF-TOKEN`), không dùng `localStorage`/`sessionStorage`, gắn header CSRF cho các method thay đổi trạng thái và tự động retry đúng 1 lần khi nhận `403` bằng cách làm mới `GET /api/session`.
+- **Nối 3 RP Frontend với BFF & API nghiệp vụ:**
+  - `applications/student-portal/frontend`, `applications/elearning/frontend`, `applications/digital-library/frontend` dùng `LoginAction` (`window.location.assign('/login')`), `LocalLogoutAction` (`bffPost('/logout/local')`), `SsoLogoutAction` (qua `ConfirmationDialog` → `bffPost('/logout/sso')` → `window.location.assign(redirectUrl)`), và gắn `SessionExpiredState` / `IdpUnavailableState` / `ForbiddenState`.
+  - Tải dữ liệu sống từ BFF theo đúng hợp đồng `API_CONTRACT.md`: Student (`/api/profile`, `/api/grades`, `/api/schedule`, `/api/account`), E-Learning (`/api/courses`, `/api/materials`, `/api/assignments`, `/api/teacher`), Digital Library (`/api/books?q=…`, `/api/resources/{resourceId}`).
+- **Spring Boot 4.1.3 BFF & Đóng gói tĩnh (`shared/backend-core` + 3 RP `backend/`):**
+  - `shared/backend-core` (`com.hust.sso:backend-core`) cung cấp `LabSecurityConfiguration` (OAuth2 Authorization Code + PKCE `S256`, tách JSON `401`/`403` cho `/api/**`, bật CSRF `X-CSRF-TOKEN` trên `/logout/local` và `/logout/sso`, miễn trừ `/logout/connect/back-channel/**`, CORS giới hạn cho `https://visualizer.hust-sso.test` trên `/api/session/status`), `LabSessionStore` (idle 10 phút, max 30 phút, index theo `sid` + chống replay `jti`), `LabSessionController` và `LabSpaFallbackController`.
+  - Mỗi RP `backend/pom.xml` dùng `maven-resources-plugin` (`generate-resources`) sao chép `../frontend/dist` vào `target/classes/static` khi đóng gói JAR. Quy trình build chuẩn ghi tại [build-all.ps1](shared/backend-core/build-all.ps1).
+- **Kết quả kiểm tra (không chạy `TC01`–`TC29`):**
+  - `@hust-sso/ui`: `tsc --noEmit` PASS, `eslint .` PASS, `vitest run` **5/5 files, 21/21 tests PASS** (gồm `bffClient.test.tsx`), `npm run build` PASS.
+  - 3 RP frontend (`student-portal`, `elearning`, `digital-library`): `tsc --noEmit && vite build` **PASS**; quét `dist/assets/*.js` xác nhận không rò `ShowcaseApp`, không có `localStorage`/`sessionStorage`, không có `input[type="password"]` và không gọi trực tiếp Keycloak từ frontend.
+  - Maven (với `JAVA_HOME` JDK `25.0.2`, `--release 21`, Spring Boot `4.1.3`): `shared/backend-core` `clean install` PASS (`LabSessionStoreTest`: 1/1); `student-portal-bff` PASS (`StudentPortalSecurityTests`: 3/3); `elearning-bff` PASS (`ElearningSecurityTests`: 2/2); `digital-library-bff` PASS (`DigitalLibrarySecurityTests`: 2/2). Đã xác minh thực tế `POST /logout/local` và `POST /logout/sso` trả `403` khi thiếu CSRF token và `200` khi có CSRF token hợp lệ, RBAC trả `401`/`403`/`200`, và route SPA fallback forward `/index.html`.
+  - **Trạng thái kiểm thử chính thức & Git:** `TC01`–`TC29` giữ nguyên **`NOT RUN`**. Thay đổi đang ở working tree (chưa stage/commit/push/merge) chờ review.

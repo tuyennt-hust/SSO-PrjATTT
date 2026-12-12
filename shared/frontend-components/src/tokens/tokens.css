@@ -1,0 +1,196 @@
+:root {
+  /* Institutional Brand Primitives (Waseda × Keio × HUST) */
+  --hust-crimson: #8F1D2C;
+  --hust-crimson-hover: #751522;
+  --hust-crimson-active: #5C101A;
+  --hust-crimson-soft: #FDF2F3;
+  --hust-crimson-border: #E5B8BF;
+
+  --hust-navy: #1E3A5F;
+  --hust-navy-hover: #162C49;
+  --hust-navy-active: #0F1F35;
+  --hust-navy-soft: #EEF3F9;
+  --hust-navy-border: #BCCCE0;
+
+  --hust-gold: #8A5A00;
+  --hust-gold-soft: #FEF9EC;
+  --hust-gold-border: #E6CF96;
+
+  /* Active App Accent (overridden per data-app-id) */
+  --hust-accent: var(--hust-navy);
+  --hust-accent-hover: var(--hust-navy-hover);
+  --hust-accent-active: var(--hust-navy-active);
+  --hust-accent-soft: var(--hust-navy-soft);
+  --hust-accent-border: var(--hust-navy-border);
+  --hust-on-accent: #FFFFFF;
+
+  /* Warm Academic Light-Mode Surfaces */
+  --hust-surface-canvas: #FAF9F6;
+  --hust-surface-subtle: #F3F1EC;
+  --hust-surface-elevated: #FFFFFF;
+  --hust-surface-hover: #F5F3EE;
+  --hust-surface-active: #EBE8E0;
+  --hust-surface-backdrop: rgba(17, 24, 39, 0.45);
+
+  /* Text Hierarchy (>= 4.5:1 on canvas & elevated surfaces) */
+  --hust-text-primary: #161B22;
+  --hust-text-secondary: #424A54;
+  --hust-text-muted: #59636E;
+  --hust-text-inverse: #FFFFFF;
+  --hust-text-link: #1E3A5F;
+  --hust-text-link-hover: #8F1D2C;
+
+  /* Borders */
+  --hust-border-subtle: #E3DFD6;
+  --hust-border-default: #CFCAC0;
+  --hust-border-strong: #9E978B;
+
+  /* Semantic Status */
+  --hust-success-fg: #14532D;
+  --hust-success-bg: #EEF7F1;
+  --hust-success-border: #B8DEC6;
+  --hust-success-solid: #166534;
+
+  --hust-warning-fg: #7C4A03;
+  --hust-warning-bg: #FEF7E6;
+  --hust-warning-border: #E9CE8B;
+  --hust-warning-solid: #B45309;
+
+  --hust-error-fg: #8C1D25;
+  --hust-error-bg: #FDF0F1;
+  --hust-error-border: #E8B8BC;
+  --hust-error-solid: #B91C1C;
+
+  --hust-info-fg: #1E3A5F;
+  --hust-info-bg: #EEF3F9;
+  --hust-info-border: #BCCCE0;
+  --hust-info-solid: #1D4ED8;
+
+  /* Auth / Session Status */
+  --hust-session-active-fg: var(--hust-success-fg);
+  --hust-session-active-bg: var(--hust-success-bg);
+  --hust-session-active-border: var(--hust-success-border);
+
+  --hust-session-inactive-fg: #424A54;
+  --hust-session-inactive-bg: #F3F1EC;
+  --hust-session-inactive-border: #CFCAC0;
+
+  --hust-session-unknown-fg: var(--hust-warning-fg);
+  --hust-session-unknown-bg: var(--hust-warning-bg);
+  --hust-session-unknown-border: var(--hust-warning-border);
+
+  --hust-session-expired-fg: var(--hust-error-fg);
+  --hust-session-expired-bg: var(--hust-error-bg);
+  --hust-session-expired-border: var(--hust-error-border);
+
+  /* Typography */
+  --hust-font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --hust-font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --hust-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --hust-text-xs: 0.75rem;
+  --hust-text-sm: 0.875rem;
+  --hust-text-base: 1rem;
+  --hust-text-lg: 1.125rem;
+  --hust-text-xl: 1.25rem;
+  --hust-text-2xl: 1.5rem;
+  --hust-text-3xl: 1.875rem;
+
+  --hust-weight-regular: 400;
+  --hust-weight-medium: 500;
+  --hust-weight-semibold: 600;
+  --hust-weight-bold: 700;
+
+  --hust-leading-tight: 1.25;
+  --hust-leading-snug: 1.375;
+  --hust-leading-normal: 1.5;
+  --hust-leading-relaxed: 1.625;
+
+  /* Spacing */
+  --hust-space-1: 0.25rem;
+  --hust-space-2: 0.5rem;
+  --hust-space-3: 0.75rem;
+  --hust-space-4: 1rem;
+  --hust-space-5: 1.25rem;
+  --hust-space-6: 1.5rem;
+  --hust-space-8: 2rem;
+  --hust-space-10: 2.5rem;
+  --hust-space-12: 3rem;
+
+  /* Radii (restrained institutional geometry) */
+  --hust-radius-none: 0px;
+  --hust-radius-sm: 4px;
+  --hust-radius-md: 6px;
+  --hust-radius-lg: 8px;
+  --hust-radius-xl: 12px;
+  --hust-radius-pill: 9999px;
+
+  /* Elevation (reserved for overlays; cards use 1px borders) */
+  --hust-shadow-none: none;
+  --hust-shadow-sm: 0 1px 2px rgba(22, 27, 34, 0.06);
+  --hust-shadow-md: 0 4px 12px rgba(22, 27, 34, 0.08);
+  --hust-shadow-lg: 0 12px 28px rgba(22, 27, 34, 0.14);
+
+  /* Focus Ring */
+  --hust-focus-ring: var(--hust-accent);
+  --hust-focus-ring-width: 2px;
+  --hust-focus-ring-offset: 2px;
+
+  /* Motion */
+  --hust-duration-fast: 150ms;
+  --hust-duration-base: 200ms;
+  --hust-duration-slow: 280ms;
+  --hust-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Z-Index */
+  --hust-z-base: 0;
+  --hust-z-sticky: 20;
+  --hust-z-drawer: 40;
+  --hust-z-modal: 60;
+  --hust-z-toast: 80;
+}
+
+/* App Identity Overrides */
+[data-app-id="student-portal"] {
+  --hust-accent: #1E3A5F;
+  --hust-accent-hover: #162C49;
+  --hust-accent-active: #0F1F35;
+  --hust-accent-soft: #EEF3F9;
+  --hust-accent-border: #BCCCE0;
+  --hust-focus-ring: #1E3A5F;
+}
+
+[data-app-id="elearning"] {
+  --hust-accent: #8F1D2C;
+  --hust-accent-hover: #751522;
+  --hust-accent-active: #5C101A;
+  --hust-accent-soft: #FDF2F3;
+  --hust-accent-border: #E5B8BF;
+  --hust-focus-ring: #8F1D2C;
+}
+
+[data-app-id="digital-library"] {
+  --hust-accent: #1B4D54;
+  --hust-accent-hover: #143B40;
+  --hust-accent-active: #0E2A2E;
+  --hust-accent-soft: #ECF5F6;
+  --hust-accent-border: #B3D3D8;
+  --hust-focus-ring: #1B4D54;
+}
+
+[data-app-id="sso-visualizer"] {
+  --hust-accent: #2D3B68;
+  --hust-accent-hover: #212C50;
+  --hust-accent-active: #161E38;
+  --hust-accent-soft: #EEF0F8;
+  --hust-accent-border: #C0C7E0;
+  --hust-focus-ring: #2D3B68;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --hust-duration-fast: 0ms;
+    --hust-duration-base: 0ms;
+    --hust-duration-slow: 0ms;
+  }
+}
