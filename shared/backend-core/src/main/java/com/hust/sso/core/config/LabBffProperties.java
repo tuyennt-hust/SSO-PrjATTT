@@ -8,6 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties(prefix = "lab.bff")
 public class LabBffProperties {
+  public static final Duration LOGIN_TRANSACTION_TTL = Duration.ofMinutes(2);
 
   private String appId = "student-portal";
   private String registrationId = "student-portal";
@@ -15,8 +16,12 @@ public class LabBffProperties {
   private String cookieName = "__Host-hust-student";
   private String visualizerOrigin = "https://visualizer.hust-sso.test";
   private String issuerUri = "https://idp.hust-sso.test/realms/hust-sso-lab";
+  private String jwkSetUri =
+      "https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/certs";
   private String endSessionUri =
       "https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/logout";
+  private String sslBundleName = "";
+  private boolean backchannelRequireSid = true;
   private Duration idleTimeout = Duration.ofMinutes(10);
   private Duration maxLifetime = Duration.ofMinutes(30);
 
@@ -68,12 +73,36 @@ public class LabBffProperties {
     this.issuerUri = issuerUri;
   }
 
+  public String getJwkSetUri() {
+    return jwkSetUri;
+  }
+
+  public void setJwkSetUri(String jwkSetUri) {
+    this.jwkSetUri = jwkSetUri;
+  }
+
   public String getEndSessionUri() {
     return endSessionUri;
   }
 
   public void setEndSessionUri(String endSessionUri) {
     this.endSessionUri = endSessionUri;
+  }
+
+  public String getSslBundleName() {
+    return sslBundleName;
+  }
+
+  public void setSslBundleName(String sslBundleName) {
+    this.sslBundleName = sslBundleName;
+  }
+
+  public boolean isBackchannelRequireSid() {
+    return backchannelRequireSid;
+  }
+
+  public void setBackchannelRequireSid(boolean backchannelRequireSid) {
+    this.backchannelRequireSid = backchannelRequireSid;
   }
 
   public Duration getIdleTimeout() {

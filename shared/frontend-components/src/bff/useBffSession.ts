@@ -2,13 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SessionStatusValue } from '../fixtures/academicFixtures';
 import {
   BffHttpError,
-  bffPost,
   fetchBffSession,
   setMemoryCsrfProof,
 } from './bffClient';
 import {
   SESSION_STATE_TO_BADGE,
-  type BffLogoutResponse,
   type BffSessionResponse,
   type BffSessionState,
 } from './types';
@@ -185,7 +183,8 @@ export function useBffSession(
   const login = useCallback(
     (returnPath?: string) => {
       const safeReturn =
-        returnPath && returnPath.startsWith('/') && !returnPath.startsWith('//')
+        returnPath && ['/', '/index.html', '/grades', '/profile', '/schedule', '/account',
+          '/courses', '/materials', '/assignments', '/teacher', '/catalog'].includes(returnPath)
           ? `?returnTo=${encodeURIComponent(returnPath)}`
           : '';
       navigate(`/login${safeReturn}`);
@@ -193,61 +192,34 @@ export function useBffSession(
     [navigate],
   );
 
-  const localLogout = useCallback(async () => {
-    setIsBusy(true);
-    try {
-      await bffPost<BffLogoutResponse>('/logout/local', undefined, {
-        sessionEndpoint,
-      });
-      wasAuthenticatedRef.current = false;
-      setSession(null);
-      setError(null);
-      setState('unauthenticated');
+  const submitLogout = useCallback(async (path: '/logout/local' | '/logout/sso') => {
+    if (!session?.csrfToken) {
       await refreshSession();
-    } catch (err) {
-      if (err instanceof BffHttpError) {
-        applyHttpError(err.status, err.message, err.requiredRole);
-      } else {
-        setError({
-          message:
-            err instanceof Error
-              ? err.message
-              : 'Đăng xuất cục bộ thất bại.',
-        });
-      }
-    } finally {
-      setIsBusy(false);
+      return;
     }
-  }, [applyHttpError, refreshSession, sessionEndpoint]);
 
-  const ssoLogout = useCallback(async () => {
+    // A navigation POST lets the browser follow the 303, including to Keycloak.
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = path;
+    form.hidden = true;
+    const csrf = document.createElement('input');
+    csrf.type = 'hidden';
+    csrf.name = '_csrf';
+    csrf.value = session.csrfToken;
+    form.append(csrf);
+    document.body.append(form);
     setIsBusy(true);
     try {
-      const res = await bffPost<BffLogoutResponse>('/logout/sso', undefined, {
-        sessionEndpoint,
-      });
-      wasAuthenticatedRef.current = false;
-      setSession(null);
-      setMemoryCsrfProof(null);
-      setState('unauthenticated');
-      if (res?.redirectUrl) {
-        navigate(res.redirectUrl);
-      }
-    } catch (err) {
-      if (err instanceof BffHttpError) {
-        applyHttpError(err.status, err.message, err.requiredRole);
-      } else {
-        setError({
-          message:
-            err instanceof Error
-              ? err.message
-              : 'Đăng xuất SSO thất bại.',
-        });
-      }
+      form.submit();
     } finally {
+      form.remove();
       setIsBusy(false);
     }
-  }, [applyHttpError, navigate, sessionEndpoint]);
+  }, [refreshSession, session]);
+
+  const localLogout = useCallback(() => submitLogout('/logout/local'), [submitLogout]);
+  const ssoLogout = useCallback(() => submitLogout('/logout/sso'), [submitLogout]);
 
   return {
     state,

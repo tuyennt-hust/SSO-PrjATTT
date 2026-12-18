@@ -23,20 +23,42 @@ export function MobileNavigation({
   footerSlot,
 }: MobileNavigationProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) {
       return;
     }
+    const trigger = document.activeElement;
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
       }
+      if (event.key === 'Tab') {
+        const candidates = panelRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button, input, select, textarea, [tabindex]',
+        );
+        const controls = Array.from(candidates ?? []).filter(
+          (element) => element.tabIndex >= 0 && !element.matches(':disabled, [hidden]'),
+        );
+        const first = controls[0];
+        const last = controls.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (trigger instanceof HTMLElement) trigger.focus();
+    };
   }, [open, onClose]);
 
   if (!open) {
@@ -54,13 +76,14 @@ export function MobileNavigation({
       }}
     >
       <div
+        ref={panelRef}
         className="hust-mobile-drawer-panel"
         role="dialog"
         aria-modal="true"
         aria-label="Menu điều hướng di động"
       >
         <div className="hust-mobile-drawer-head">
-          <AppIdentity appId={appId} showSubtitle={false} />
+          <AppIdentity appId={appId} showCode={appId === 'sso-visualizer'} showSubtitle={false} />
           <button
             ref={closeButtonRef}
             type="button"

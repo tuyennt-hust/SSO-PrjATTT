@@ -1,8 +1,8 @@
 package com.hust.sso.student;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -11,23 +11,86 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.hust.sso.core.security.LabBackChannelLogoutService;
+import com.hust.sso.core.session.LabSessionStore;
+import com.nimbusds.jose.JOSEObjectType;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.crypto.RSASSASigner;
+import com.nimbusds.jose.proc.DefaultJOSEObjectTypeVerifier;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.interfaces.RSAPublicKey;
+import java.time.Instant;
+import java.util.Date;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeAll;
+import com.hust.sso.core.config.LabBffProperties;
+import com.hust.sso.core.security.LabSessionFixture;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.mock.web.MockHttpSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.main.allow-bean-definition-overriding=true")
 class StudentPortalSecurityTests {
 
-  @Autowired private WebApplicationContext context;
+  private static KeyPair ephemeralKeys;
 
+  @Autowired private WebApplicationContext context;
+  @Autowired private LabSessionStore sessionStore;
+
+  @Autowired private LabBffProperties properties;
+  @Autowired private ClientRegistrationRepository registrations;
+  @Autowired private OAuth2AuthorizedClientRepository authorizedClients;
+  @MockitoBean(name = "labAccessTokenDecoder") private JwtDecoder accessTokens;
+  private LabSessionFixture fixture;
   private MockMvc mockMvc;
+
+  @BeforeAll
+  static void initKeys() throws Exception {
+    KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
+    gen.initialize(2048);
+    ephemeralKeys = gen.generateKeyPair();
+  }
+
+  @TestConfiguration
+  static class TestJwtDecoderConfig {
+    @Bean(name = "logoutTokenJwtDecoder")
+    @Primary
+    JwtDecoder testLogoutTokenJwtDecoder() {
+      NimbusJwtDecoder decoder =
+          NimbusJwtDecoder.withPublicKey((RSAPublicKey) ephemeralKeys.getPublic())
+              .jwtProcessorCustomizer(
+                  processor ->
+                      processor.setJWSTypeVerifier(
+                          new DefaultJOSEObjectTypeVerifier<>(
+                              new JOSEObjectType("logout+jwt"), JOSEObjectType.JWT, null)))
+              .build();
+      decoder.setJwtValidator(new JwtTimestampValidator());
+      return decoder;
+    }
+  }
 
   @BeforeEach
   void setUp() {
+    fixture = new LabSessionFixture(properties, sessionStore, registrations, authorizedClients, accessTokens);
     mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
   }
 
@@ -48,15 +111,11 @@ class StudentPortalSecurityTests {
   void returnsSessionContractAndEnforcesCsrfOnLocalAndSsoLogout() throws Exception {
     mockMvc
         .perform(get("/api/session"))
-        .andExpect(status().isOk())
-        .andExpect(header().string("Cache-Control", containsString("no-store")))
-        .andExpect(jsonPath("$.authenticated").value(false))
-        .andExpect(jsonPath("$.app").value("student-portal"))
-        .andExpect(jsonPath("$.csrfHeaderName").value("X-CSRF-TOKEN"))
-        .andExpect(jsonPath("$.csrfToken").isNotEmpty());
+        .andExpect(status().isUnauthorized())
+        .andExpect(header().string("Cache-Control", containsString("no-store")));
 
     mockMvc
-        .perform(get("/api/session").with(user("lab-student").roles("STUDENT")))
+        .perform(get("/api/session").with(fixture.authenticated("lab-student", "STUDENT")))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.authenticated").value(true))
         .andExpect(jsonPath("$.role").value("STUDENT"))
@@ -64,60 +123,138 @@ class StudentPortalSecurityTests {
 
     // Missing CSRF token -> 403
     mockMvc
-        .perform(post("/logout/local").with(user("lab-student").roles("STUDENT")))
+        .perform(post("/logout/local").with(fixture.authenticated("lab-student", "STUDENT")))
         .andExpect(status().isForbidden());
 
     mockMvc
-        .perform(post("/logout/sso").with(user("lab-student").roles("STUDENT")))
+        .perform(post("/logout/sso").with(fixture.authenticated("lab-student", "STUDENT")))
         .andExpect(status().isForbidden());
 
-    // Valid CSRF token -> 200
+    // Valid Origin and CSRF token -> 303
     mockMvc
-        .perform(post("/logout/local").with(user("lab-student").roles("STUDENT")).with(csrf()))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.status").value("logged_out"));
+        .perform(post("/logout/local").with(fixture.authenticated("lab-student", "STUDENT"))
+            .with(csrf()))
+        .andExpect(status().isForbidden());
 
     mockMvc
-        .perform(post("/logout/sso").with(user("lab-student").roles("STUDENT")).with(csrf()))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.status").value("slo_redirect_required"))
-        .andExpect(
-            jsonPath("$.redirectUrl")
-                .value(containsString("https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/logout")));
+        .perform(post("/logout/local").header("Origin", properties.getOrigin())
+            .with(fixture.authenticated("lab-student", "STUDENT")).with(csrf()))
+        .andExpect(status().isSeeOther())
+        .andExpect(header().string("Location", "/"));
+
+    mockMvc
+        .perform(post("/logout/sso").header("Origin", properties.getOrigin())
+            .with(fixture.authenticated("lab-student", "STUDENT")).with(csrf()))
+        .andExpect(status().isSeeOther())
+        .andExpect(header().string("Location", containsString("/protocol/openid-connect/logout")));
   }
 
   @Test
   void enforcesAuthenticationAndRbacOnStudentEndpoints() throws Exception {
-    // Unauthenticated /api/** returns JSON 401
     mockMvc
         .perform(get("/api/grades"))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("unauthorized"));
 
-    // STUDENT can access /api/grades and /api/account, but not /api/visualizer/events
     mockMvc
-        .perform(get("/api/grades").with(user("lab-student").roles("STUDENT")))
+        .perform(get("/api/grades").with(fixture.authenticated("lab-student", "STUDENT")))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].code").value("IT4015"));
 
     mockMvc
-        .perform(get("/api/visualizer/events").with(user("lab-student").roles("STUDENT")))
+        .perform(get("/api/visualizer/events").with(fixture.authenticated("lab-student", "STUDENT")))
         .andExpect(status().isForbidden());
 
-    // TEACHER can access /api/account, gets 403 on student-only /api/grades
     mockMvc
-        .perform(get("/api/account").with(user("lab-teacher").roles("TEACHER")))
+        .perform(get("/api/account").with(fixture.authenticated("lab-teacher", "TEACHER")))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.role").value("TEACHER"));
 
     mockMvc
-        .perform(get("/api/grades").with(user("lab-teacher").roles("TEACHER")))
+        .perform(get("/api/grades").with(fixture.authenticated("lab-teacher", "TEACHER")))
         .andExpect(status().isForbidden());
 
-    // ADMIN can access /api/visualizer/events
     mockMvc
-        .perform(get("/api/visualizer/events").with(user("lab-app-admin").roles("ADMIN")))
+        .perform(get("/api/visualizer/events").with(fixture.authenticated("lab-app-admin", "ADMIN")))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.source").value("student-portal"));
+  }
+
+  @Test
+  void processesValidBackChannelLogoutWithoutCsrfAndRejectsInvalidOrReplayedTokens()
+      throws Exception {
+    var browser = new MockHttpSession();
+    var loggedIn = fixture.authenticated(browser, "lab-student", "STUDENT", "sid-mvc-1");
+    mockMvc.perform(get("/api/grades").with(loggedIn)).andExpect(status().isOk());
+
+    String validToken =
+        signLogoutJwt(
+            "https://idp.hust-sso.test/realms/hust-sso-lab",
+            "student-portal",
+            "sid-mvc-1",
+            UUID.randomUUID().toString(),
+            Map.of(LabBackChannelLogoutService.BACKCHANNEL_EVENT_URI, Map.of()),
+            null);
+
+    // Server-to-server callback is exempt from CSRF and terminates the matching session
+    mockMvc
+        .perform(post("/logout/connect/back-channel/student-portal").param("logout_token", validToken))
+        .andExpect(status().isOk())
+        .andExpect(header().string("Cache-Control", containsString("no-store")))
+        .andExpect(jsonPath("$.status").value("accepted"))
+        .andExpect(jsonPath("$.invalidated").value(1));
+
+    assertTrue(sessionStore.peekValid(browser.getId(), Instant.now()).isEmpty());
+    mockMvc.perform(get("/api/grades").session(browser)).andExpect(status().isUnauthorized());
+    mockMvc.perform(get("/api/session/status").session(browser))
+        .andExpect(jsonPath("$.status").value("inactive"));
+
+    // Replay of identical jti -> 400 Bad Request
+    mockMvc
+        .perform(post("/logout/connect/back-channel/student-portal").param("logout_token", validToken))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.error").value("invalid_token"));
+
+    // Token with nonce -> 400 Bad Request
+    String nonceToken =
+        signLogoutJwt(
+            "https://idp.hust-sso.test/realms/hust-sso-lab",
+            "student-portal",
+            "sid-mvc-1",
+            UUID.randomUUID().toString(),
+            Map.of(LabBackChannelLogoutService.BACKCHANNEL_EVENT_URI, Map.of()),
+            "forbidden-nonce");
+    mockMvc
+        .perform(post("/logout/connect/back-channel/student-portal").param("logout_token", nonceToken))
+        .andExpect(status().isBadRequest());
+  }
+
+  private static String signLogoutJwt(
+      String iss,
+      String aud,
+      String sid,
+      String jti,
+      Map<String, Object> events,
+      String nonce)
+      throws Exception {
+    JWSHeader header =
+        new JWSHeader.Builder(JWSAlgorithm.RS256).type(new JOSEObjectType("logout+jwt")).build();
+    Instant now = Instant.now();
+    JWTClaimsSet.Builder claims =
+        new JWTClaimsSet.Builder()
+            .issuer(iss)
+            .audience(aud)
+            .subject("user-sub-1")
+            .issueTime(Date.from(now))
+            .expirationTime(Date.from(now.plusSeconds(120)))
+            .jwtID(jti)
+            .claim("sid", sid)
+            .claim("events", events);
+    if (nonce != null) {
+      claims.claim("nonce", nonce);
+    }
+    SignedJWT jwt = new SignedJWT(header, claims.build());
+    jwt.sign(new RSASSASigner(ephemeralKeys.getPrivate()));
+    return jwt.serialize();
   }
 }

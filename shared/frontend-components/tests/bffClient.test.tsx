@@ -109,81 +109,33 @@ describe('Shared BFF Session & CSRF Client', () => {
       }),
     );
 
-    await userEvent.click(screen.getByRole('button', { name: 'Đăng nhập qua SSO (IdP)' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
     expect(navigate).toHaveBeenCalledWith('/login?returnTo=%2Fgrades');
   });
 
-  it('attaches CSRF header on POST /logout/local and POST /logout/sso and navigates on SLO', async () => {
-    const user = userEvent.setup();
-    const fetchMock = vi
-      .fn()
-      // Initial session load
-      .mockResolvedValueOnce(
-        jsonResponse({
-          authenticated: true,
-          user: {
-            username: 'lab-student',
-            displayName: 'Student Fixture',
-            role: 'STUDENT',
-            roles: ['STUDENT'],
-          },
-          role: 'STUDENT',
-          roles: ['STUDENT'],
-          expiresAt: '2026-12-12T08:30:00Z',
-          csrfToken: 'csrf-abc',
-          csrfHeaderName: 'X-CSRF-TOKEN',
-        }),
-      )
-      // POST /logout/local
-      .mockResolvedValueOnce(jsonResponse({ status: 'logged_out' }))
-      // Refresh session after local logout
-      .mockResolvedValueOnce(
-        jsonResponse({
-          authenticated: false,
-          user: null,
-          role: null,
-          roles: [],
-          expiresAt: null,
-          csrfToken: 'csrf-def',
-          csrfHeaderName: 'X-CSRF-TOKEN',
-        }),
-      )
-      // POST /logout/sso
-      .mockResolvedValueOnce(
-        jsonResponse({
-          status: 'slo_redirect_required',
-          redirectUrl: 'https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/logout?client_id=student-portal',
-        }),
-      );
-
+  it.each([
+    [/^Đăng xuất ứng dụng$/, '/logout/local'],
+    [/^Đăng xuất toàn hệ thống$/, '/logout/sso'],
+  ])('submits a CSRF-protected navigation POST for %s', async (label, action) => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(jsonResponse({
+      authenticated: true,
+      user: { username: 'lab-student', displayName: 'Student Fixture', role: 'STUDENT', roles: ['STUDENT'] },
+      role: 'STUDENT',
+      roles: ['STUDENT'],
+      csrfToken: 'fixture-csrf',
+      csrfHeaderName: 'X-CSRF-TOKEN',
+    }));
     vi.stubGlobal('fetch', fetchMock);
-    const navigate = vi.fn();
-
-    render(<BffHarness navigate={navigate} />);
-    await waitFor(() => {
-      expect(screen.getByTestId('bff-state')).toHaveTextContent('authenticated');
+    const submit = vi.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(function (this: HTMLFormElement) {
+      expect(this.getAttribute('action')).toBe(action);
+      expect(this.method).toBe('post');
+      expect(new FormData(this).get('_csrf')).toBe('fixture-csrf');
     });
-
-    await user.click(screen.getByRole('button', { name: 'Đăng xuất ứng dụng (Local)' }));
-    await waitFor(() => {
-      expect(screen.getByTestId('bff-state')).toHaveTextContent('unauthenticated');
-    });
-
-    const localLogoutCall = fetchMock.mock.calls[1];
-    expect(localLogoutCall[0]).toBe('/logout/local');
-    expect(localLogoutCall[1].credentials).toBe('include');
-    expect((localLogoutCall[1].headers as Headers).get('X-CSRF-TOKEN')).toBe('csrf-abc');
-
-    await user.click(screen.getByRole('button', { name: 'Đăng xuất toàn hệ thống (SSO)' }));
-    await waitFor(() => {
-      expect(navigate).toHaveBeenCalledWith(
-        'https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/logout?client_id=student-portal',
-      );
-    });
-
-    const ssoLogoutCall = fetchMock.mock.calls[3];
-    expect(ssoLogoutCall[0]).toBe('/logout/sso');
-    expect((ssoLogoutCall[1].headers as Headers).get('X-CSRF-TOKEN')).toBe('csrf-def');
+    render(<BffHarness navigate={vi.fn()} />);
+    await waitFor(() => expect(screen.getByTestId('bff-state')).toHaveTextContent('authenticated'));
+    await userEvent.click(screen.getByRole('button', { name: label }));
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('retries a POST once when 403 occurs by refreshing CSRF token from /api/session', async () => {

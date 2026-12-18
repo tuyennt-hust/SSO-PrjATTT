@@ -168,7 +168,12 @@ describe('Shared UI Components — Interactions & Accessibility Semantics', () =
     const onSelectNav = vi.fn();
 
     render(
-      <AppShell appId="student-portal" activeNavId="overview" onSelectNav={onSelectNav}>
+      <AppShell
+        appId="student-portal"
+        activeNavId="overview"
+        onSelectNav={onSelectNav}
+        sidebarFooter={<select aria-label="Kỳ học"><option>Học kỳ 1</option></select>}
+      >
         <Table
           caption="Bảng mẫu"
           rows={[]}
@@ -185,12 +190,25 @@ describe('Shared UI Components — Interactions & Accessibility Semantics', () =
       </AppShell>,
     );
 
-    expect(screen.getByText('HUST SSO Lab — Academic Simulation System')).toBeInTheDocument();
+    expect(screen.getByText('HUST SSO Lab')).toBeInTheDocument();
+    expect(screen.queryByText('RP-01')).not.toBeInTheDocument();
+    expect(screen.queryByText('https://student.hust-sso.test')).not.toBeInTheDocument();
     expect(screen.getByText('Chưa có dữ liệu')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Mở menu điều hướng' }));
+    const menuTrigger = screen.getByRole('button', { name: 'Mở menu điều hướng' });
+    await user.click(menuTrigger);
     const mobileDialog = screen.getByRole('dialog', { name: 'Menu điều hướng di động' });
-    await user.click(within(mobileDialog).getByRole('button', { name: 'Kết quả học tập' }));
+    const closeButton = within(mobileDialog).getByRole('button', { name: 'Đóng menu điều hướng' });
+    expect(closeButton).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(within(mobileDialog).getByRole('combobox', { name: 'Kỳ học' })).toHaveFocus();
+    await user.tab();
+    expect(closeButton).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(menuTrigger).toHaveFocus();
+    await user.click(menuTrigger);
+    const reopenedDialog = screen.getByRole('dialog', { name: 'Menu điều hướng di động' });
+    await user.click(within(reopenedDialog).getByRole('button', { name: 'Kết quả học tập' }));
     expect(onSelectNav).toHaveBeenCalledWith(
       'grades',
       expect.objectContaining({ id: 'grades' }),

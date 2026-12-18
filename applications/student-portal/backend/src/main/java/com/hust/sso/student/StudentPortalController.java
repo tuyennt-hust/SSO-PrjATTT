@@ -1,5 +1,7 @@
 package com.hust.sso.student;
 
+import com.hust.sso.core.web.LabPublicIdentity;
+
 import com.hust.sso.core.config.LabBffProperties;
 import com.hust.sso.core.security.LabRoleMapper;
 import com.hust.sso.core.session.LabSessionStore;
@@ -84,7 +86,7 @@ public class StudentPortalController {
                 "letterSynthetic", "A+"),
             Map.of(
                 "code", "JP3110",
-                "titleVi", "Tiếng Nhật chuyên ngành CNTT",
+                "titleVi", "Tiếng Nhật chuyên ngành 1",
                 "credits", 3,
                 "midtermSynthetic", 8.0,
                 "finalSynthetic", 8.5,
@@ -120,7 +122,7 @@ public class StudentPortalController {
                 "day", "Thứ Năm",
                 "timeRange", "14:10 – 16:40",
                 "courseCode", "JP3110",
-                "courseTitle", "Tiếng Nhật chuyên ngành CNTT",
+                "courseTitle", "Tiếng Nhật chuyên ngành 1",
                 "roomSynthetic", "D6-102 (Giả lập)"));
     return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(slots);
   }
@@ -132,8 +134,8 @@ public class StudentPortalController {
     touchActivity(request);
     List<String> roles = LabRoleMapper.extractRoles(authentication);
     Map<String, Object> body = new LinkedHashMap<>();
-    body.put("username", authentication.getName());
-    body.put("displayName", authentication.getName() + " (Giả lập)");
+    body.put("username", LabPublicIdentity.username(authentication));
+    body.put("displayName", LabPublicIdentity.displayName(authentication) + " (Giả lập)");
     body.put("role", LabRoleMapper.primaryRole(roles));
     body.put("roles", roles);
     body.put("appOrigin", properties.getOrigin());

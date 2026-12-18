@@ -2,11 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import '@hust-sso/ui/styles.css';
 import {
-  Alert,
   AppShell,
   Badge,
   BffHttpError,
-  Breadcrumb,
   Card,
   ConfirmationDialog,
   EmptyState,
@@ -26,7 +24,6 @@ import {
   ThemeProvider,
   ToastProvider,
   useBffSession,
-  useToast,
   bffGet,
   type SyntheticCourse,
 } from '@hust-sso/ui';
@@ -66,7 +63,6 @@ export function ElearningApp() {
   const [assignments, setAssignments] = useState<AssignmentDto[]>([]);
   const [teacherData, setTeacherData] = useState<TeacherConsoleDto | null>(null);
 
-  const { pushToast } = useToast();
   const {
     state,
     sessionStatus,
@@ -123,7 +119,7 @@ export function ElearningApp() {
         }
         setDataError(err.message);
       } else {
-        setDataError(err instanceof Error ? err.message : 'Lỗi tải dữ liệu E-Learning.');
+        setDataError(err instanceof Error ? err.message : 'Không tải được dữ liệu học tập.');
       }
     } finally {
       setDataLoading(false);
@@ -142,20 +138,12 @@ export function ElearningApp() {
     }
   }, [loadElearningData, state]);
 
-  const handleLocalLogout = async () => {
-    await localLogout();
-    pushToast({
-      tone: 'info',
-      title: 'Đã đăng xuất E-Learning',
-      description: 'Phiên cục bộ E-Learning đã hủy; phiên Keycloak vẫn giữ theo chính sách lab.',
-    });
-  };
-
   return (
     <ThemeProvider appId="elearning" syncDocumentAttribute>
       <AppShell
         appId="elearning"
         activeNavId={activeNav}
+        showSidebar={state === 'authenticated'}
         onSelectNav={(id) => setActiveNav(id)}
         headerRight={
           state === 'authenticated' && session?.user ? (
@@ -168,7 +156,7 @@ export function ElearningApp() {
                 <div className="hust-auth-actions">
                   <LocalLogoutAction
                     loading={isBusy}
-                    onLocalLogout={() => void handleLocalLogout()}
+                    onLocalLogout={() => void localLogout()}
                   />
                   <SsoLogoutAction
                     loading={isBusy}
@@ -186,21 +174,15 @@ export function ElearningApp() {
         }
       >
         <PageHeader
-          breadcrumb={
-            <Breadcrumb
-              items={[
-                { label: 'E-Learning' },
-                { label: activeNav },
-              ]}
-            />
-          }
-          title="Hệ thống Học tập Trực tuyến (E-Learning)"
-          description="Học phần, tài liệu bài giảng, bài tập và khu vực giảng viên theo phân quyền RBAC."
-          actions={<Badge tone="accent">Origin: elearning.hust-sso.test</Badge>}
+          title={state !== 'authenticated' ? 'Học phần'
+            : activeNav === 'materials' ? 'Tài liệu học tập'
+            : activeNav === 'assignments' ? 'Bài tập'
+            : activeNav === 'teacher' ? 'Khu vực giảng viên' : 'Học phần của tôi'}
+          description={state === 'unauthenticated' ? 'Danh sách học phần mẫu.' : undefined}
         />
 
         {state === 'loading' ? (
-          <Card title="Đang kiểm tra phiên E-Learning…">
+          <Card title="Đang tải…">
             <Skeleton lines={3} height="14px" />
           </Card>
         ) : null}
@@ -215,20 +197,7 @@ export function ElearningApp() {
 
         {state === 'unauthenticated' ? (
           <>
-            <Alert
-              tone="info"
-              title="Chưa đăng nhập phiên E-Learning"
-              action={<LoginAction size="sm" onLogin={() => login()} />}
-            >
-              Nếu bạn đã đăng nhập Student Portal trước đó, nhấn Đăng nhập qua SSO để trải nghiệm tạo phiên không cần nhập lại mật khẩu.
-            </Alert>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-                gap: '12px',
-              }}
-            >
+            <div className="hust-course-list">
               {HUST_COURSE_FIXTURES.slice(0, 4).map((course) => (
                 <Card
                   key={course.code}
@@ -254,20 +223,14 @@ export function ElearningApp() {
             ) : null}
 
             {dataError ? (
-              <ErrorState title="Lỗi tải dữ liệu E-Learning" description={dataError} />
+              <ErrorState title="Không tải được dữ liệu học tập" description={dataError} />
             ) : null}
 
             {!dataLoading && !dataError && activeNav === 'courses' ? (
               courses.length === 0 ? (
                 <EmptyState title="Chưa có học phần" />
               ) : (
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-                    gap: '12px',
-                  }}
-                >
+                <div className="hust-course-list">
                   {courses.map((course) => (
                     <Card
                       key={course.code}
@@ -289,9 +252,9 @@ export function ElearningApp() {
             ) : null}
 
             {!dataLoading && !dataError && activeNav === 'materials' ? (
-              <Card title="Tài liệu học tập (/api/materials)">
+              <Card title="Tài liệu theo học phần">
                 <Table
-                  caption="Danh sách bài giảng và tài liệu từ E-Learning BFF"
+                  caption="Bài giảng và tài liệu"
                   rows={materials}
                   getRowKey={(m) => m.id}
                   columns={[
@@ -305,9 +268,9 @@ export function ElearningApp() {
             ) : null}
 
             {!dataLoading && !dataError && activeNav === 'assignments' ? (
-              <Card title="Bài tập & Nộp bài (/api/assignments)">
+              <Card title="Hạn nộp và trạng thái">
                 <Table
-                  caption="Danh sách bài tập từ E-Learning BFF"
+                  caption="Danh sách bài tập"
                   rows={assignments}
                   getRowKey={(a) => a.id}
                   columns={[
@@ -323,16 +286,16 @@ export function ElearningApp() {
             {!dataLoading && !dataError && activeNav === 'teacher' ? (
               teacherForbidden ? (
                 <ForbiddenState
-                  requiredRole="TEACHER hoặc ADMIN"
-                  description="Endpoint /api/teacher bị từ chối với HTTP 403 bởi backend RBAC khi đăng nhập bằng vai trò STUDENT."
+                  requiredRole="Giảng viên hoặc quản trị viên"
+                  description="Chỉ giảng viên và quản trị viên có quyền truy cập khu vực này."
                   onBack={() => setActiveNav('courses')}
                 />
               ) : teacherData ? (
-                <Card title="Khu vực Giảng viên (/api/teacher)">
+                <Card title="Công việc giảng dạy">
                   <div style={{ display: 'grid', gap: '8px', fontSize: 'var(--hust-text-sm)' }}>
                     <div><strong>Đơn vị:</strong> {teacherData.department}</div>
                     <div><strong>Số học phần phụ trách:</strong> {teacherData.managedCourses}</div>
-                    <div><strong>Bài nộp chờ chấm (GL):</strong> {teacherData.pendingSubmissions}</div>
+                    <div><strong>Bài nộp chờ chấm:</strong> {teacherData.pendingSubmissions}</div>
                     <div>{teacherData.note}</div>
                   </div>
                 </Card>
@@ -348,9 +311,9 @@ export function ElearningApp() {
             setSloDialogOpen(false);
             void ssoLogout();
           }}
-          title="Xác nhận đăng xuất toàn hệ thống (Single Logout)"
-          description="Thao tác này hủy phiên E-Learning và điều hướng tới Keycloak kết thúc phiên SSO cho toàn bộ RP tham gia."
-          confirmLabel="Đăng xuất SSO"
+          title="Đăng xuất toàn hệ thống?"
+          description="Thao tác này kết thúc phiên ở cả ba cổng học thuật."
+          confirmLabel="Đăng xuất toàn hệ thống"
           confirmVariant="danger"
           loading={isBusy}
         />

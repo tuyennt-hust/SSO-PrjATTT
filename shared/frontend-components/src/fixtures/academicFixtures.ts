@@ -139,7 +139,7 @@ export const HUST_COURSE_FIXTURES: SyntheticCourse[] = [
   },
   {
     code: 'IT3110',
-    titleVi: 'Lập trình hướng đối tượng',
+    titleVi: 'Linux và phần mềm nguồn mở',
     credits: 3,
     department: 'SoICT',
     semester: '2026.1 (Giả lập)',
@@ -179,7 +179,7 @@ export const HUST_COURSE_FIXTURES: SyntheticCourse[] = [
   },
   {
     code: 'IT4240',
-    titleVi: 'An toàn hệ thống thông tin',
+    titleVi: 'Quản trị dự án công nghệ thông tin',
     credits: 3,
     department: 'SoICT',
     semester: '2026.1 (Giả lập)',
@@ -189,7 +189,7 @@ export const HUST_COURSE_FIXTURES: SyntheticCourse[] = [
   },
   {
     code: 'IT4260',
-    titleVi: 'Pháp chứng số và điều tra mạng',
+    titleVi: 'An ninh mạng',
     credits: 3,
     department: 'SoICT',
     semester: '2026.1 (Giả lập)',
@@ -209,7 +209,7 @@ export const HUST_COURSE_FIXTURES: SyntheticCourse[] = [
   },
   {
     code: 'JP3110',
-    titleVi: 'Tiếng Nhật chuyên ngành CNTT',
+    titleVi: 'Tiếng Nhật chuyên ngành 1',
     credits: 3,
     department: 'SOFL / HEDSPI',
     semester: '2026.1 (Giả lập)',
@@ -254,7 +254,7 @@ export const SYNTHETIC_GRADES: SyntheticGradeRow[] = [
   },
   {
     code: 'JP3110',
-    titleVi: 'Tiếng Nhật chuyên ngành CNTT',
+    titleVi: 'Tiếng Nhật chuyên ngành 1',
     credits: 3,
     midtermSynthetic: 8.0,
     finalSynthetic: 8.5,
@@ -288,7 +288,7 @@ export const SYNTHETIC_SCHEDULE: SyntheticScheduleSlot[] = [
     day: 'Thứ Năm',
     timeRange: '14:10 – 16:40',
     courseCode: 'JP3110',
-    courseTitle: 'Tiếng Nhật chuyên ngành CNTT',
+    courseTitle: 'Tiếng Nhật chuyên ngành 1',
     roomSynthetic: 'D6-102 (Giả lập)',
   },
 ];

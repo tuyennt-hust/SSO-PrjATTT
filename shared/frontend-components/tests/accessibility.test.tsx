@@ -43,7 +43,11 @@ describe('Accessibility (axe-core) & App Identity Parity', () => {
       );
 
       expect(screen.getByRole('heading', { level: 1, name: APP_IDENTITIES[appId].name })).toBeInTheDocument();
-      expect(screen.getByText('HUST SSO Lab — Academic Simulation System')).toBeInTheDocument();
+      const banner = screen.getByRole('region', { name: 'Thông báo môi trường mô phỏng' });
+      expect(banner).toHaveTextContent('HUST SSO Lab');
+      expect(banner).toHaveTextContent(
+        appId === 'sso-visualizer' ? APP_IDENTITIES[appId].origin : 'Dữ liệu và tài khoản giả lập.',
+      );
     },
   );
 });

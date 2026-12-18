@@ -22,6 +22,12 @@ public record LabSessionRecord(
     Instant tokenExpiresAt,
     Instant verifiedAt) {
 
+  public LabSessionRecord withTokenObservation(List<String> updatedRoles, Instant expiry, Instant verified) {
+    return new LabSessionRecord(localSessionId, appId, username, displayName, updatedRoles,
+        createdAt, lastBusinessActivityAt, absoluteExpiresAt, issuer, clientId, oidcSid,
+        tokenKind, verified == null ? tokenExpiresAt : expiry, verified == null ? verifiedAt : verified);
+  }
+
   public LabSessionRecord withBusinessActivity(Instant now) {
     return new LabSessionRecord(
         localSessionId,

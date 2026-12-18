@@ -59,7 +59,7 @@ public class ElearningController {
                 "nextDeadlineLabel", "Lab Process Isolation · Đã nộp (Giả lập)"),
             Map.of(
                 "code", "IT4240",
-                "titleVi", "An toàn hệ thống thông tin",
+                "titleVi", "Quản trị dự án công nghệ thông tin",
                 "credits", 3,
                 "department", "SoICT",
                 "semester", "2026.1 (Giả lập)",

@@ -26,7 +26,8 @@ export function Table<T>({
   className = '',
 }: TableProps<T>) {
   return (
-    <div className={`hust-table-scroll ${className}`.trim()}>
+    <div className={`hust-table-scroll ${className}`.trim()} tabIndex={0}
+      role="region" aria-label={caption || 'Bảng dữ liệu'}>
       <table className="hust-table">
         {caption ? <caption>{caption}</caption> : null}
         <thead>

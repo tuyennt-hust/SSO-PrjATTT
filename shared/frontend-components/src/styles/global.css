@@ -834,6 +834,12 @@ a:hover {
   background-color: var(--hust-surface-elevated);
 }
 
+.hust-card .hust-table-scroll {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
 .hust-table {
   width: 100%;
   border-collapse: collapse;
@@ -1170,4 +1176,151 @@ a:hover {
 
 .hust-mono {
   font-family: var(--hust-font-mono);
+}
+
+/* Academic portal layouts. Shared components keep their default presentation elsewhere. */
+.hust-shell:is([data-app-id="student-portal"], [data-app-id="elearning"], [data-app-id="digital-library"]) {
+  --hust-portal-width: 80rem;
+}
+
+.hust-shell:is([data-app-id="student-portal"], [data-app-id="elearning"], [data-app-id="digital-library"]) :is(
+  .hust-header-inner, .hust-shell-body, .hust-sim-banner-inner, .hust-footer-inner
+) {
+  max-width: var(--hust-portal-width);
+}
+
+.hust-shell:is([data-app-id="student-portal"], [data-app-id="elearning"], [data-app-id="digital-library"]) .hust-header {
+  position: relative;
+}
+
+.hust-shell:is([data-app-id="student-portal"], [data-app-id="elearning"], [data-app-id="digital-library"]) .hust-user-summary {
+  justify-content: flex-start;
+  gap: .55rem;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.hust-shell:is([data-app-id="student-portal"], [data-app-id="elearning"], [data-app-id="digital-library"]) .hust-page-title {
+  font-size: clamp(1.9rem, 3vw, 2.8rem);
+  line-height: 1.15;
+  color: var(--hust-accent);
+}
+
+.hust-shell[data-app-id="student-portal"] .hust-sidebar-nav {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.hust-shell[data-app-id="student-portal"] .hust-sidebar .hust-nav-link[aria-current="page"] {
+  border-color: transparent;
+}
+
+.hust-academic-record {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem 1.5rem;
+  padding: 1rem 0;
+  margin: 0;
+  border-block: 1px solid var(--hust-accent-border);
+}
+
+.hust-academic-record dt {
+  color: var(--hust-text-secondary);
+  font-size: var(--hust-text-sm);
+}
+
+.hust-academic-record dd {
+  margin: .25rem 0 0;
+  color: var(--hust-accent);
+  font-size: var(--hust-text-base);
+  font-weight: var(--hust-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.hust-course-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.5rem;
+}
+
+.hust-course-list .hust-card {
+  padding: 1.05rem 0 1.25rem;
+  border: 0;
+  border-top: 1px solid var(--hust-accent-border);
+  border-radius: 0;
+  background: none;
+}
+
+.hust-course-list .hust-card-title {
+  color: var(--hust-accent);
+}
+
+.hust-shell[data-app-id="digital-library"] {
+  --hust-portal-width: 72rem;
+}
+
+.hust-library-catalog {
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.hust-library-catalog .hust-search-input {
+  margin-bottom: .75rem;
+}
+
+@media (min-width: 1024px) {
+  .hust-shell[data-app-id="student-portal"] .hust-shell-body:not(.hust-shell-body--no-sidebar) {
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+  }
+
+  .hust-shell:is([data-app-id="elearning"], [data-app-id="digital-library"]) .hust-shell-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+  }
+
+  .hust-shell:is([data-app-id="elearning"], [data-app-id="digital-library"]) .hust-sidebar {
+    position: static;
+  }
+
+  .hust-shell:is([data-app-id="elearning"], [data-app-id="digital-library"]) .hust-sidebar-nav {
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--hust-border-subtle);
+    border-radius: 0;
+    background: none;
+  }
+
+  .hust-shell:is([data-app-id="elearning"], [data-app-id="digital-library"]) .hust-sidebar .hust-nav-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+}
+
+.hust-shell[data-app-id="digital-library"] .hust-page-header {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+@media (max-width: 599px) {
+  .hust-academic-record {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hust-shell:is([data-app-id="student-portal"], [data-app-id="elearning"], [data-app-id="digital-library"]) .hust-table {
+    min-width: 32rem;
+  }
+
+  .hust-course-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hust-shell:is([data-app-id="student-portal"], [data-app-id="elearning"], [data-app-id="digital-library"]) .hust-user-summary .hust-auth-actions {
+    flex-basis: 100%;
+  }
 }

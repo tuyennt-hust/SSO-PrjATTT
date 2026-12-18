@@ -19,7 +19,10 @@ lab:
     cookie-name: __Host-hust-library
     visualizer-origin: https://visualizer.hust-sso.test
     issuer-uri: https://idp.hust-sso.test/realms/hust-sso-lab
+    jwk-set-uri: https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/certs
     end-session-uri: https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/logout
+    ssl-bundle-name: ${LAB_SSL_BUNDLE:}
+    backchannel-require-sid: true
 
 spring:
   application:
@@ -50,3 +53,20 @@ management:
     web:
       exposure:
         include: health
+
+---
+spring:
+  config:
+    activate:
+      on-profile: ssl-bundle
+  ssl:
+    bundle:
+      jks:
+        lab-idp:
+          truststore:
+            location: ${LAB_RP_TRUSTSTORE_LOCATION:file:/run/secrets/rp-truststore.p12}
+            password: ${LAB_TRUSTSTORE_PASSWORD:}
+            type: PKCS12
+lab:
+  bff:
+    ssl-bundle-name: lab-idp

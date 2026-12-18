@@ -17,7 +17,7 @@ export interface LoginActionProps {
  * Never renders a password input form in the RP SPA.
  */
 export function LoginAction({
-  label = 'Đăng nhập qua SSO (IdP)',
+  label = 'Đăng nhập',
   onLogin,
   href,
   loading = false,
