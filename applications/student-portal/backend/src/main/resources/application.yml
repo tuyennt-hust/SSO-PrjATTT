@@ -1,0 +1,52 @@
+server:
+  port: 8080
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        name: __Host-hust-student
+        http-only: true
+        secure: true
+        same-site: lax
+        path: /
+
+lab:
+  bff:
+    app-id: student-portal
+    registration-id: student-portal
+    origin: https://student.hust-sso.test
+    cookie-name: __Host-hust-student
+    visualizer-origin: https://visualizer.hust-sso.test
+    issuer-uri: https://idp.hust-sso.test/realms/hust-sso-lab
+    end-session-uri: https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/logout
+
+spring:
+  application:
+    name: student-portal-bff
+  security:
+    oauth2:
+      client:
+        registration:
+          student-portal:
+            provider: keycloak
+            client-id: student-portal
+            client-secret: ${LAB_STUDENT_CLIENT_SECRET:local-dev-placeholder}
+            authorization-grant-type: authorization_code
+            redirect-uri: https://student.hust-sso.test/login/oauth2/code/student-portal
+            scope:
+              - openid
+              - profile
+        provider:
+          keycloak:
+            authorization-uri: https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/auth
+            token-uri: https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/token
+            jwk-set-uri: https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/certs
+            user-info-uri: https://idp.hust-sso.test/realms/hust-sso-lab/protocol/openid-connect/userinfo
+            user-name-attribute: preferred_username
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
