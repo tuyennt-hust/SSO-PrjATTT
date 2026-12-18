@@ -156,6 +156,18 @@
   - Docker (`desktop-linux`): `docker compose -f applications/docker-compose.apps.yml config --quiet` **PASS (`COMPOSE_CONFIG_OK`)**; `docker build` cho cả 3 image `hust-sso-lab/{student-portal,elearning,digital-library}-bff:0.1.0` **PASS** (exit 0).
   - **Trạng thái kiểm thử chính thức & Git:** `TC01`–`TC29` giữ nguyên **`NOT RUN`**. Chưa stage, commit, push hay merge; chờ review.
 
+## 15/12/2026 · Rà soát hiện trạng dự án
+
+- Đọc tài liệu dự án và đối chiếu ba worktree với các Git ref cục bộ. TV1 và TV3 ở `188b8e0`. `origin/main` lưu cục bộ ở `9ef8f89`, đã có PR #2 gồm 03A/03B. Worktree TV2 có thêm thay đổi 03C về Docker và Back-Channel Logout đang chờ review.
+- Xác nhận Visualizer, bộ test cấp lab và thực nghiệm vẫn là placeholder. Student BFF có route trạng thái phiên dùng chung, endpoint audit trả danh sách trống và probe trả 501. Các lượt build và test theo module được ghi trong nhật ký TV2. Kết quả chính thức `TC01`–`TC29` vẫn `NOT RUN`.
+- Thử kết nối HTTPS tới năm origin trong phiên rà soát, cả năm chưa kết nối được cổng 443. Không xác nhận được trạng thái container vì quyền đọc cấu hình Docker và `.env` bị giới hạn. Việc còn mở là kiểm chứng tích hợp IdP với ba RP, hoàn thiện audit/probe và Visualizer, sau đó thu kết quả test và thực nghiệm phục vụ bàn giao. Rà soát chỉ cập nhật nhật ký này.
+
+## 15/12/2026 · 03C-AUDIT · Runtime Recovery & Integration Review
+
+- Fetch ref thành công. TV1 và TV3 ở `188b8e0`, TV2 và `origin/main` ở `9ef8f89`. Giữ diff 03C của TV2 và mục rà soát trước của TV1. Review hai trục Standards và Spec bằng skill `code-review`, chẩn đoán từ DNS/TCP đến Docker và HTTPS bằng `diagnosing-bugs`. Đọc `tdd` để đối chiếu phạm vi test hiện có, chưa thực hiện vòng red–green.
+- Sandbox bị từ chối truy cập Docker Engine. Qua cơ chế phê duyệt, xác nhận ba container cũ ở trạng thái `Exited (255)`, rồi khởi động lại chính ba container đó. Cả ba healthy. Kiểm HTTPS bằng CA hiện có đạt cho năm hostname qua ánh xạ loopback của script. Discovery và JWKS HTTP 200, issuer đúng. Mạng edge và ba image BFF có sẵn, chưa có container ứng dụng.
+- Kết luận `FIX REQUIRED`. RestClient mới bỏ converter OAuth2 khi đổi code. Back-Channel Logout chỉ xóa bản ghi phụ và chưa hủy quyền của servlet session. Compose có nguy cơ ghi mật khẩu truststore vào log khởi động. Dừng trước bước chạy BFF và browser smoke. TC01–TC29 giữ `NOT RUN`. Không sửa mã nguồn. Việc tiếp theo là sửa các blocker, kiểm lại phiên thực qua API sau logout và xác minh luồng browser trên ba RP.
+
 ## 17/12/2026 · Nhiệm vụ 03C-FIX · BFF Security Remediation
 
 - Phạm vi TV2 tại `9ef8f89`. Khôi phục converter và error handler OAuth2 trên Spring Boot 4.1.3 / Spring Security 7.1.3. Dùng CA lab cho token, UserInfo và JWKS. Xác minh issuer, audience, subject và `azp` theo loại token.
@@ -165,6 +177,12 @@
 - Regression đạt exit 0 cho core 4/4, Student 4/4, E-Learning 2/2, Library 2/2, shared UI 22/22 khi chạy một worker, và production build shared UI cùng cả ba frontend. Lượt trước báo timeout ở một test Showcase. Lượt Maven trước phát hiện fixture truyền response null và đã sửa fixture. `TC01`–`TC29` vẫn `NOT RUN`.
 - Docker Desktop ban đầu tắt. Sau khi mở lại, khởi động đúng ba container TV1 cũ và xác nhận healthy, Discovery/JWKS đạt. Compose config, build ba image và up ba BFF đều exit 0. Ba BFF healthy trên mạng edge, gateway trả 200 ở ba trang chủ và login trả 302. Bộ đếm log đã lọc ghi nhận 3 ứng dụng khởi động, 0 dòng echo tùy chọn hoặc mật khẩu truststore, 0 lỗi nạp CA.
 - Chrome dùng trust mặc định và tới Keycloak qua HTTPS. Sau khi xác thực fixture Student, Keycloak trả required action `VERIFY_PROFILE` với trường email. Dừng tại màn hình này để giữ dữ liệu định danh hiện có. Chưa tới callback đổi code. E-Learning/Library SSO, cookie sau login, local logout, SLO, RBAC/MFA và refresh trên trình duyệt còn chờ profile Student được hoàn tất với email giả lập được chấp thuận. Hồ sơ test chính thức vẫn `NOT RUN`.
+
+## 17/12/2026 · 03C-RUNTIME · TV1
+
+- Realm `hust-sso-lab` yêu cầu email, tên và họ trong ngữ cảnh người dùng. Ba fixture đã có đủ tên và họ, thiếu email. `VERIFY_PROFILE` đang bật và được kích hoạt khi đăng nhập với hồ sơ thiếu thuộc tính bắt buộc. `verifyEmail` là cấu hình riêng và đang tắt.
+- Cập nhật duy nhất email của `lab-student`, `lab-teacher` và `lab-app-admin` qua Admin CLI trong realm hiện hữu. Mỗi địa chỉ dùng username tương ứng và miền `example.test`. Đọc lại xác nhận `emailVerified=false`, thông tin hồ sơ khác khớp trước thao tác và Teacher/Admin vẫn có `CONFIGURE_TOTP`. Thêm ba email vào realm JSON để tái lập cho lần import mới. Kiểm tra JSON đạt 3/3 fixture.
+- Cả sáu container healthy sau cập nhật. Kiểm HTTPS qua CA lab, Discovery, issuer, JWKS và công bố S256 đạt. Chrome dùng DNS và trust mặc định, Student đi qua callback OIDC và truy cập API điểm. Nhật ký TV2 ghi kết quả các luồng ứng dụng. TC01–TC29 vẫn `NOT RUN`.
 
 ## 17/12/2026 · 03C-RUNTIME · TV2
 
@@ -185,12 +203,28 @@
 - Chrome xác nhận nút login, callback, SSO, thuộc tính cookie, local logout, SSO re-entry và SLO qua API bảo vệ. Library mở chi tiết có link công khai, đóng bằng Escape và có kết quả rỗng khi tìm chuỗi vô nghĩa. Chrome mô phỏng 503 riêng trong phiên thử nghiệm cho cả ba RP, kiểm trạng thái loading, thông báo lỗi, nút thử lại và quay về trạng thái anonymous. Ảnh và log đã lọc nằm trong `local-evidence/03c-ui/`. Keycloak dùng theme tiếng Anh hiện hữu. TC01–TC29 vẫn `NOT RUN`.
 - Suite Maven core 8/8, Student 4/4, E-Learning 2/2, Library 2/2. Shared UI 22/22. Production build shared UI và ba frontend đạt. Hai trục Standards và Spec kiểm tra nguyên nhân React trùng và phạm vi sửa. Ba image BFF đã build, sáu container tiếp tục healthy.
 
+## 18/12/2026 · 03C-UI2 · Modern Keio
+
+- TV1 thêm theme native `hust-modern-keio` cho Keycloak 26.8.2. Kế thừa `keycloak.v2`. Shared layout bổ sung nhận diện lab, ba dịch vụ và thông báo tài khoản giả lập. Form, action, validation, session scripts và password visibility vẫn là của Keycloak. Tài nguyên gồm CSS, sáu tệp WOFF2 Be Vietnam Pro, bản dịch Việt/Anh và giấy phép. Realm mới có theme và locale mặc định tiếng Việt. Realm đã tồn tại được cập nhật bốn thuộc tính theme/locale qua Admin CLI; mẫu cấu hình bảo mật trước và sau khớp.
+- UI/UX Pro Max định hướng focus rõ, trường lớn và bảng màu đã duyệt. Impeccable 4.13.1 / Engine 0.1.35 quét Chrome qua CDP, exit 0. Standards và Spec rà layout, sở hữu file, tài nguyên và bản dịch. Đã bổ sung license Apache 2.0, kiểm đường dẫn CSS và giữ thông báo lockout giống lỗi thông tin xác thực thông thường trong tiếng Việt. Dùng chẩn đoán computed style để phát hiện stylesheet cũ còn cache sau restart, đổi tên asset và xác minh URL mới.
+- Regression Python đạt khi so với template gốc trích từ image đang chạy. Chrome mặc định TLS và DNS render ở 360, 390, 768, 1024, 1440 và 1920 px. Hai màn nhỏ xếp dọc và bốn màn còn lại đo 40/60. Sáu lượt kiểm font, nhãn, Tab focus và không tràn ngang đều đạt. Axe không báo vi phạm trong lượt quét login desktop. Đổi locale Anh/Việt và nút hiện/ẩn mật khẩu hoạt động.
+- Chrome xác minh sai thông tin đăng nhập, OIDC Student và API bảo vệ, SSO qua cả ba RP, local logout, SSO re-entry, xác nhận SLO theo theme và API sau SLO trả 401. Teacher và Admin tới màn thiết lập TOTP ở sáu chiều rộng. Không có fixture OTP đã đăng ký để kiểm mã hợp lệ; không ghi QR hoặc seed. Luồng cập nhật hồ sơ và lỗi xác thực 400 dùng theme. Sáu container healthy, HTTPS, Discovery và JWKS đạt. Ảnh và log đã lọc nằm tại `local-evidence/03c-ui2/`. TC01–TC29 vẫn `NOT RUN`.
+
+## 18/12/2026 · 03C-UI3 · TV1
+
+- Tinh gọn Modern Keio thành “Hệ thống xác thực tập trung”, giữ tên và biểu tượng ba dịch vụ, bỏ mô tả lặp. Rút gọn thông báo tài khoản giả lập và đồng bộ tiếng Anh. Giảm khoảng cách để phù hợp với phần nội dung đã rút gọn. Layout, màu, font và form Keycloak giữ thiết kế đã duyệt.
+- Đổi tên stylesheet để nạp tài nguyên mới, khởi động lại riêng Keycloak. Kiểm tra theme Python và HTTPS/Discovery/JWKS đạt. Chrome render login ở 390 và 1440 px, axe desktop không báo vi phạm trong nhóm kiểm tra đã chọn. Impeccable quét CDP exit 0. Ảnh login nằm trong `local-evidence/03c-ui3/`. TC01–TC29 vẫn `NOT RUN`.
+
 ## 18/12/2026 · 03C-UI3 · TV2
 
 - Tinh gọn app shell và nhãn xác thực. Giấu RP ID, origin và mô tả kỹ thuật trên ba portal, giữ metadata và hợp đồng API. Student ưu tiên tổng quan học vụ, lịch và điểm với màu navy. E-Learning dùng danh sách học phần hai cột và điều hướng ngang trên desktop. Library đặt tìm kiếm và danh mục ở trung tâm, dùng loại quyền có sẵn để lọc các mục danh mục và giữ kiểm tra truy cập ở backend.
 - UI/UX Pro Max dùng tiêu chí bàn phím và responsive. Review Standards/Spec phát hiện tiêu đề của mục riêng có thể còn sau khi mất phiên, và vòng Tab chưa tính select trong footer của drawer. Đã sửa hai điểm, mở rộng test drawer cho Shift+Tab, Tab, Escape và trả focus. Bảng rộng ở mobile cuộn trong vùng riêng có thể nhận focus.
 - Chrome xác minh ba portal ở 360, 390, 768, 1024, 1440 và 1920 px, không tràn ngang toàn trang. Menu di động giữ focus và trả lại nút mở khi Escape. Axe desktop không báo vi phạm trong nhóm kiểm tra đã chạy. Impeccable quét CDP exit 0 trên cả bốn giao diện. Ảnh và log đã lọc nằm trong `local-evidence/03c-ui3/` của TV1 và TV2.
 - Build shared UI, ba frontend và ba image BFF đạt; kiểm bundle một React runtime mỗi RP đạt. Suite UI 22/22, core 8/8, Student 4/4, E-Learning 2/2, Library 2/2. Chrome xác minh OIDC callback, SSO, RBAC Student trả 403 ở API giảng viên, bộ lọc Library, local logout, re-entry và SLO khiến ba API bảo vệ trả 401. Sáu container healthy. TC01–TC29 vẫn `NOT RUN`.
+
+## 18/12/2026 · 03D-FIX · TV1
+
+- F04 bỏ khoảng trắng cuối dòng trong template Modern Keio. Checker chuẩn hóa khoảng trắng cuối dòng ở bản upstream trước khi đối chiếu phần layout kế thừa. Kiểm tra Python với JAR theme Keycloak 26.8.2 đang chạy đạt. Git index trống và TC01–TC29 vẫn `NOT RUN`.
 
 ## 18/12/2026 · 03D-FIX · TV2
 
@@ -208,3 +242,9 @@
 - Giữ nguyên hạn idle, absolute, thời gian giữ dấu thu hồi và replay. Kiểm thời gian logout token trong cùng vùng khóa với kiểm replay để tránh dùng thời điểm cũ nếu marker vừa được dọn. Bản sửa và test đều nằm trong danh sách 58 tệp đã duyệt. TC01–TC29 vẫn `NOT RUN`.
 - Standards và Spec rà độc lập sau bản sửa cuối và không còn phát hiện chặn commit. Maven đạt 30/30 gồm core 22/22, Student 4/4, E-Learning 2/2 và Library 2/2. Test xác nhận tác vụ tự chạy và hủy khi đóng context, dọn được thông báo unbind cùng dấu hết hạn, giữ phiên còn hạn, và kết quả refresh hoặc logout không phục hồi phiên đã bị dọn.
 - Build và triển khai lại ba BFF, cả sáu container healthy. Chrome xác nhận đăng nhập Student, SSO qua ba RP, RBAC Student, phạm vi local logout, SSO re-entry và SLO khiến cả ba API bảo vệ trả 401. Dùng lại bằng chứng UI/theme từ 03D-FIX. MFA với OTP hợp lệ chưa kiểm chứng. Log đã lọc nằm ở `local-evidence/03d-fix/session-final-chrome.log`.
+
+## 18/12/2026 · 03E · Tích hợp TV1 và TV2
+
+- PR TV1 #3 đã merge vào `main` tại `1e86977`. Cả hai lượt đồng bộ trước PR chỉ xung đột `TASK_LOG.md`. Lịch sử hai nhánh được giữ đầy đủ và sắp theo ngày.
+- Standards và Spec xác nhận 18 tệp ngoài nhật ký của TV1 và 57 tệp ngoài nhật ký của TV2 khớp hai commit đã duyệt. Kiểm tra theme Keycloak 26.8.2, HTTPS, Discovery và JWKS đạt. Mã nguồn hợp nhất khớp các bản build đã kiểm chứng 03D-FINAL.
+- Chrome kiểm tra tích hợp lại sau khi lấy main mới vào TV2. Student callback, SSO ba RP, RBAC, local logout, re-entry và SLO đạt. Sáu container healthy. Log đã lọc nằm ở `local-evidence/03d-fix/03e-integrated-chrome.log`. MFA bằng OTP hợp lệ chưa kiểm chứng. TC01–TC29 vẫn `NOT RUN`.

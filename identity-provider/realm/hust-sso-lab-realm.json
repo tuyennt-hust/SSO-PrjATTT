@@ -1,4 +1,8 @@
 {
+  "loginTheme": "hust-modern-keio",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["vi", "en"],
+  "defaultLocale": "vi",
   "realm": "hust-sso-lab",
   "enabled": true,
   "sslRequired": "all",
@@ -156,6 +160,7 @@
   "users": [
     {
       "username": "lab-student",
+      "email": "lab-student@example.test",
       "firstName": "Student",
       "lastName": "Fixture",
       "enabled": true,
@@ -173,6 +178,7 @@
     },
     {
       "username": "lab-teacher",
+      "email": "lab-teacher@example.test",
       "firstName": "Teacher",
       "lastName": "Fixture",
       "enabled": true,
@@ -192,6 +198,7 @@
     },
     {
       "username": "lab-app-admin",
+      "email": "lab-app-admin@example.test",
       "firstName": "Admin",
       "lastName": "Fixture",
       "enabled": true,
