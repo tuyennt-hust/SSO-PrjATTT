@@ -6,7 +6,7 @@
 
 | Service | Vai trò | Phụ thuộc và dữ liệu |
 | --- | --- | --- |
-| `gateway` | TLS loopback và định tuyến theo hostname | Dùng CA/cert lab. Hostname Visualizer dành cho bản tích hợp tiếp theo. |
+| `gateway` | TLS loopback và định tuyến theo hostname | Dùng CA/cert lab. Hostname Visualizer phục vụ bundle React tĩnh khi đã build. |
 | `keycloak` | Realm, SSO, clients, TOTP, audit | Khởi động sau khi PostgreSQL sẵn sàng. Chốt hostname, trusted proxy, health và quyền truy cập admin. |
 | `postgres` | Database dành cho Keycloak | Người dùng DB dành riêng, named volume, mạng `identity-data`. |
 | `student-bff`, `elearning-bff`, `library-bff` | Mỗi service phục vụ bundle React và API cùng origin | Cấu hình issuer, client/secret, cookie, audience và truststore riêng phù hợp. Startup discovery cần endpoint Keycloak sẵn sàng qua gateway. |
@@ -31,10 +31,32 @@ docker --context desktop-linux compose ps
 - Script sinh giá trị ngẫu nhiên riêng cho DB, bootstrap admin, ba confidential client và ba tài khoản giả lập. Lần đầu, chạy setup bằng PowerShell Windows trên NTFS, với tài khoản vận hành Docker Desktop. Thư mục TLS được tạo với ACL bảo vệ từ đầu, chỉ cấp quyền cho tài khoản đó và `SYSTEM`. Setup kiểm tra owner, ACL, chuỗi chứng chỉ và cả năm hostname khi chạy lại. Bộ TLS dở hoặc có ACL rộng sẽ làm setup dừng. `.env` và `secrets/` là dữ liệu cục bộ đã được Git ignore.
 - PostgreSQL dùng volume của project và chỉ kết nối mạng `identity-data`. Nginx publish duy nhất `127.0.0.1:443`. Keycloak tin địa chỉ IP của gateway trên `edge` và dùng local cache cho một instance. Nếu subnet mẫu trùng mạng Docker hiện có, đặt `LAB_EDGE_SUBNET` và `LAB_GATEWAY_IP` tương ứng trong `.env`. Giữ nguyên hostname và issuer.
 - Keycloak import `identity-provider/realm/hust-sso-lab-realm.json` lúc khởi động lần đầu. Khi realm đã có trong volume, startup bỏ qua import để bảo toàn dữ liệu. Đổi tệp JSON hoặc .env sau bootstrap cần xử lý riêng với realm đang tồn tại. `docker compose down` giữ volume. Dùng một project thử nghiệm hoặc làm backup trước khi xem xét reset dữ liệu. [Quy tắc import Keycloak](https://www.keycloak.org/server/importExport).
-- Cổng 443 chỉ proxy realm lab và tài nguyên tĩnh Keycloak. Phiên bản 02A dùng CLI quản trị trong container. Listener HTTPS 9443 chỉ nội bộ, dành cho đường dẫn audit. Service account audit quyền tối thiểu và kết nối Student BFF được kiểm chứng ở mốc audit. Gateway đã dành hostname và upstream cho ba RP, và hostname Visualizer hiện trả 503.
+- Cổng 443 chỉ proxy realm lab và tài nguyên tĩnh Keycloak ở origin IdP. Phiên bản 02A dùng CLI quản trị trong container. Listener HTTPS 9443 chỉ nội bộ, dành cho đường dẫn audit. Service account audit quyền tối thiểu và kết nối Student BFF được kiểm chứng ở mốc audit. Gateway định tuyến ba RP và phục vụ bundle tĩnh ở hostname Visualizer.
 - PostgreSQL và Keycloak dùng credential cục bộ từ biến được truyền vào tiến trình container. Thành viên có quyền điều khiển Docker có thể đọc cấu hình container. Dùng `compose config --quiet` để kiểm cấu hình và tránh in nội dung đã nội suy.
 - Setup tạo `.env` với ACL riêng cho tài khoản vận hành và `SYSTEM` ngay khi mở tệp tạm. Setup chỉ công bố tệp sau khi ghi và kiểm tra đủ biến. Lần chạy lại kiểm tra owner, ACL và biến bắt buộc, giữ nguyên credential hiện có. Mẫu hỗ trợ mỗi dòng một khai báo `TÊN=giá trị`. Tám credential bắt buộc dùng giá trị literal. Đặt giá trị có dấu đô la trong nháy đơn để Compose giữ nguyên. Nếu tệp cũ dùng ACL rộng hoặc owner khác, dừng và xin phê duyệt sửa đúng `.env` trước khi tiếp tục. Chạy fixture bằng `powershell.exe -NoProfile -File .\infrastructure\test-setup-local.ps1` khi đã có hai chứng chỉ công khai của lab. Fixture dùng khóa tổng hợp và thư mục tạm riêng. [Cú pháp môi trường Compose](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/)
 - Đường tích hợp BFF hiện tại dùng Docker `edge`. Container trên worktree TV2 phải có alias `student-bff`, `elearning-bff` hoặc `library-bff` và nghe cổng 8080. DNS Windows chỉ đưa trình duyệt đến gateway. [Alias và callback](API_CONTRACT.md#kết-nối-bff-với-gateway)
+
+### Visualizer tĩnh (04A)
+
+Từ root checkout có mã TV3, build design system và ứng dụng:
+
+```powershell
+npm --prefix shared/frontend-components ci
+npm --prefix shared/frontend-components run build
+npm --prefix visualizer ci
+npm --prefix visualizer run build
+```
+
+Gateway mount thư mục `visualizer/dist` chỉ đọc và phục vụ tại `https://visualizer.hust-sso.test`. Nếu bundle chưa có, trang gốc trả 503. Chỉ mount thư mục đầu ra Vite. Giữ bundle sinh ra ngoài Git.
+
+Với TV1 và TV3 trong hai worktree cùng cấp, chạy từ root TV1 sau khi build ở TV3:
+
+```powershell
+$env:LAB_VISUALIZER_DIST = '../HUST-SSO-TV3/visualizer/dist'
+docker compose up -d --no-deps --wait gateway
+```
+
+Khi tạo lại gateway ở cấu hình tách worktree, đặt lại biến mount trong shell đang chạy Compose. Checkout đã tích hợp dùng mount mặc định và cùng lệnh Compose. CSP của Visualizer chỉ cho phép kết nối tới ba origin RP. CORS credentials trên endpoint trạng thái vẫn do từng BFF quản lý.
 
 ### DNS và trust của Windows
 
