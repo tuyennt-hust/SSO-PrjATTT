@@ -1,6 +1,8 @@
 package com.hust.sso.student;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
@@ -24,6 +26,7 @@ import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.interfaces.RSAPublicKey;
 import java.time.Instant;
+import java.util.Collections;
 import java.util.Date;
 import java.util.Map;
 import java.util.UUID;
@@ -178,6 +181,32 @@ class StudentPortalSecurityTests {
         .perform(get("/api/visualizer/events").with(fixture.authenticated("lab-app-admin", "ADMIN")))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.source").value("student-portal"));
+  }
+
+  @Test
+  void visualizerStatusDoesNotCreateOrMutateServletSessions() throws Exception {
+    String visualizer = "https://visualizer.hust-sso.test";
+    mockMvc.perform(get("/api/session/status").header("Origin", visualizer))
+        .andExpect(status().isOk())
+        .andExpect(header().string("Access-Control-Allow-Origin", visualizer))
+        .andExpect(header().string("Access-Control-Allow-Credentials", "true"))
+        .andExpect(header().string("Cache-Control", "no-store"))
+        .andExpect(jsonPath("$.status").value("inactive"))
+        .andExpect(result -> assertNull(result.getRequest().getSession(false)));
+
+    var browser = new MockHttpSession();
+    var loggedIn = fixture.authenticated(browser, "lab-student", "STUDENT", "sid-observation");
+    var before = sessionStore.peekValid(browser.getId(), Instant.now()).orElseThrow();
+    mockMvc.perform(get("/api/session/status").header("Origin", visualizer).with(request -> {
+      var authenticated = loggedIn.postProcessRequest(request);
+      var attributeNames = Collections.list(browser.getAttributeNames());
+      request.setAttribute("fixture.attributeNames", attributeNames);
+      return authenticated;
+    })).andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("active"))
+        .andExpect(result -> assertEquals(result.getRequest().getAttribute("fixture.attributeNames"),
+            Collections.list(browser.getAttributeNames())));
+    assertEquals(before, sessionStore.peekValid(browser.getId(), Instant.now()).orElseThrow());
   }
 
   @Test

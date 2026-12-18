@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -68,8 +69,10 @@ import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestOperations;
 import org.springframework.web.client.RestTemplate;
@@ -160,7 +163,17 @@ public class LabSecurityConfiguration {
       ObjectProvider<SslBundles> sslBundlesProvider)
       throws Exception {
 
-    CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
+    var statusRead = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/session/status");
+    CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler() {
+      @Override
+      public void handle(HttpServletRequest request, HttpServletResponse response,
+          Supplier<CsrfToken> deferredToken) {
+        // Publishing an eager CSRF token here would create or change the observed servlet session.
+        if (!statusRead.matches(request)) {
+          super.handle(request, response, deferredToken);
+        }
+      }
+    };
     csrfHandler.setCsrfRequestAttributeName(null);
 
     var refresh = new RestClientRefreshTokenTokenResponseClient();
