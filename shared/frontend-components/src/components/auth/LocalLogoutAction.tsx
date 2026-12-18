@@ -12,7 +12,7 @@ export interface LocalLogoutActionProps {
 }
 
 export function LocalLogoutAction({
-  label = 'Đăng xuất ứng dụng (Local)',
+  label = 'Đăng xuất ứng dụng',
   onLocalLogout,
   loading = false,
   disabled = false,

@@ -33,7 +33,7 @@ export function AppHeader({
               <Menu size={20} strokeWidth={1.75} aria-hidden="true" />
             </button>
           ) : null}
-          <AppIdentity appId={appId} />
+          <AppIdentity appId={appId} showCode={appId === 'sso-visualizer'} showSubtitle={appId === 'sso-visualizer'} />
         </div>
         {rightSlot ? <div className="hust-header-right">{rightSlot}</div> : null}
       </div>

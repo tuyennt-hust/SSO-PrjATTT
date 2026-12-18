@@ -23,22 +23,22 @@ const SESSION_META: Record<
   }
 > = {
   active: {
-    label: 'Phiên hoạt động (active)',
+    label: 'Đã đăng nhập',
     tone: 'success',
     Icon: CheckCircle2,
   },
   inactive: {
-    label: 'Chưa có phiên (inactive)',
+    label: 'Chưa đăng nhập',
     tone: 'neutral',
     Icon: MinusCircle,
   },
   unknown: {
-    label: 'Không xác định (unknown)',
+    label: 'Không rõ trạng thái',
     tone: 'warning',
     Icon: HelpCircle,
   },
   expired: {
-    label: 'Phiên hết hạn (expired)',
+    label: 'Phiên đã hết hạn',
     tone: 'error',
     Icon: Clock3,
   },

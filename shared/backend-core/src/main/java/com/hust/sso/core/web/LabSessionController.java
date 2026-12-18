@@ -1,6 +1,8 @@
 package com.hust.sso.core.web;
 
 import com.hust.sso.core.config.LabBffProperties;
+import com.hust.sso.core.security.LabBackChannelLogoutService;
+import com.hust.sso.core.security.LabBackChannelLogoutService.InvalidLogoutTokenException;
 import com.hust.sso.core.security.LabRoleMapper;
 import com.hust.sso.core.security.LabSecurityConfiguration;
 import com.hust.sso.core.session.LabSessionRecord;
@@ -9,9 +11,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,7 +28,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -41,12 +44,20 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class LabSessionController {
 
+  private static final String LOGOUT_COOKIE = "__Host-hust-logout";
+  private static final Duration LOGOUT_WINDOW = Duration.ofMinutes(2);
+
   private final LabBffProperties properties;
   private final LabSessionStore sessionStore;
+  private final LabBackChannelLogoutService backChannelLogoutService;
 
-  public LabSessionController(LabBffProperties properties, LabSessionStore sessionStore) {
+  public LabSessionController(
+      LabBffProperties properties,
+      LabSessionStore sessionStore,
+      LabBackChannelLogoutService backChannelLogoutService) {
     this.properties = properties;
     this.sessionStore = sessionStore;
+    this.backChannelLogoutService = backChannelLogoutService;
   }
 
   @GetMapping("/api/session")
@@ -72,27 +83,17 @@ public class LabSessionController {
     body.put("csrfToken", csrfToken);
     body.put("csrfHeaderName", csrfHeader);
 
-    if (!springAuthenticated) {
-      body.put("authenticated", false);
-      body.put("user", null);
-      body.put("role", null);
-      body.put("roles", List.of());
-      body.put("expiresAt", null);
-      return ResponseEntity.ok()
+    if (!springAuthenticated || stored.isEmpty()) {
+      return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
           .header(HttpHeaders.CACHE_CONTROL, "no-store")
-          .body(body);
+          .body(Map.of("code", "unauthorized"));
     }
 
     List<String> roles =
         stored.map(LabSessionRecord::roles).orElseGet(() -> LabRoleMapper.extractRoles(authentication));
     String primaryRole = LabRoleMapper.primaryRole(roles);
-    String username = authentication.getName();
-    String displayName = stored.map(LabSessionRecord::displayName).orElse(username);
-    if (displayName.equals(username) && authentication.getPrincipal() instanceof OidcUser oidcUser) {
-      if (oidcUser.getFullName() != null && !oidcUser.getFullName().isBlank()) {
-        displayName = oidcUser.getFullName();
-      }
-    }
+    String username = LabPublicIdentity.username(authentication);
+    String displayName = LabPublicIdentity.displayName(authentication);
     Instant expiresAt = stored.map(LabSessionRecord::absoluteExpiresAt).orElse(null);
 
     Map<String, Object> user = new LinkedHashMap<>();
@@ -125,7 +126,7 @@ public class LabSessionController {
             ? sessionStore.peekValid(httpSession.getId(), Instant.now())
             : Optional.empty();
 
-    boolean active = springAuthenticated || stored.isPresent();
+    boolean active = springAuthenticated && stored.isPresent();
     Map<String, Object> body = new LinkedHashMap<>();
     body.put("app", properties.getAppId());
     body.put("status", active ? "active" : "inactive");
@@ -139,11 +140,13 @@ public class LabSessionController {
               .map(LabSessionRecord::tokenExpiresAt)
               .map(Instant::toString)
               .orElse("unknown"));
-      meta.put("verification", "valid");
+      meta.put("verification", stored.get().verifiedAt() == null ? "unknown" : "valid");
       meta.put(
           "verifiedAt",
           stored.map(LabSessionRecord::verifiedAt).map(Instant::toString).orElse(null));
-      meta.put("expiryState", "current");
+      Instant tokenExpiry = stored.get().tokenExpiresAt();
+      meta.put("expiryState", tokenExpiry == null ? "unknown"
+          : Instant.now().isBefore(tokenExpiry) ? "current" : "expired");
       body.put("tokenMetadata", meta);
     }
 
@@ -158,7 +161,8 @@ public class LabSessionController {
       HttpServletRequest request,
       HttpServletResponse response)
       throws IOException {
-    if (returnTo != null && returnTo.startsWith("/") && !returnTo.startsWith("//")) {
+    response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+    if (LabSecurityConfiguration.allowedReturnPath(returnTo)) {
       request.getSession(true).setAttribute(LabSecurityConfiguration.RETURN_TO_SESSION_ATTR, returnTo);
     }
     response.sendRedirect("/oauth2/authorization/" + properties.getRegistrationId());
@@ -169,12 +173,14 @@ public class LabSessionController {
       HttpServletRequest request, HttpServletResponse response) {
     if (!isAllowedOrigin(request)) {
       return ResponseEntity.status(HttpStatus.FORBIDDEN)
+          .header(HttpHeaders.CACHE_CONTROL, "no-store")
           .body(Map.of("error", "invalid_origin", "message", "Origin không khớp với RP."));
     }
     invalidateLocalSession(request, response);
-    return ResponseEntity.ok()
+    return ResponseEntity.status(HttpStatus.SEE_OTHER)
+        .location(URI.create("/"))
         .header(HttpHeaders.CACHE_CONTROL, "no-store")
-        .body(Map.of("status", "logged_out"));
+        .build();
   }
 
   @PostMapping("/logout/sso")
@@ -182,12 +188,14 @@ public class LabSessionController {
       HttpServletRequest request, HttpServletResponse response) {
     if (!isAllowedOrigin(request)) {
       return ResponseEntity.status(HttpStatus.FORBIDDEN)
+          .header(HttpHeaders.CACHE_CONTROL, "no-store")
           .body(Map.of("error", "invalid_origin", "message", "Origin không khớp với RP."));
     }
     invalidateLocalSession(request, response);
 
     String state = UUID.randomUUID().toString();
-    sessionStore.recordLogoutState(state, Instant.now().plusSeconds(180));
+    sessionStore.recordLogoutState(state, Instant.now().plus(LOGOUT_WINDOW));
+    response.addHeader(HttpHeaders.SET_COOKIE, logoutCookie(state, LOGOUT_WINDOW).toString());
 
     String postLogoutUri = properties.getOrigin() + "/logout/complete";
     String redirectUrl =
@@ -199,23 +207,25 @@ public class LabSessionController {
             + "&state="
             + URLEncoder.encode(state, StandardCharsets.UTF_8);
 
-    Map<String, Object> body = new LinkedHashMap<>();
-    body.put("status", "slo_redirect_required");
-    body.put("redirectUrl", redirectUrl);
-    return ResponseEntity.ok()
+    return ResponseEntity.status(HttpStatus.SEE_OTHER)
+        .location(URI.create(redirectUrl))
         .header(HttpHeaders.CACHE_CONTROL, "no-store")
-        .body(body);
+        .build();
   }
 
   @GetMapping("/logout/complete")
   public void logoutComplete(
       @RequestParam(name = "state", required = false) String state,
+      @org.springframework.web.bind.annotation.CookieValue(name = LOGOUT_COOKIE, required = false) String browserState,
       HttpServletResponse response)
       throws IOException {
-    if (!sessionStore.consumeLogoutState(state, Instant.now())) {
+    response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+    if (state == null || !state.equals(browserState)
+        || !sessionStore.consumeLogoutState(state, Instant.now())) {
       response.sendError(HttpStatus.BAD_REQUEST.value(), "Invalid or expired logout state.");
       return;
     }
+    response.addHeader(HttpHeaders.SET_COOKIE, logoutCookie("", Duration.ZERO).toString());
     response.sendRedirect("/?loggedOut=sso");
   }
 
@@ -223,29 +233,27 @@ public class LabSessionController {
   public ResponseEntity<Map<String, Object>> backChannelLogout(
       @PathVariable("registrationId") String registrationId,
       @RequestParam(name = "logout_token", required = false) String logoutToken) {
-    if (!properties.getRegistrationId().equals(registrationId)
-        || logoutToken == null
-        || logoutToken.isBlank()) {
+    try {
+      int invalidated = backChannelLogoutService.processLogoutToken(registrationId, logoutToken);
+      return ResponseEntity.ok()
+          .header(HttpHeaders.CACHE_CONTROL, "no-store")
+          .body(Map.of("status", "accepted", "invalidated", invalidated));
+    } catch (InvalidLogoutTokenException ex) {
       return ResponseEntity.badRequest()
-          .body(Map.of("error", "invalid_request", "message", "Thiếu hoặc sai logout_token."));
+          .header(HttpHeaders.CACHE_CONTROL, "no-store")
+          .body(Map.of("error", ex.getErrorCode(), "message", ex.getMessage()));
     }
-    // Full JWT signature & claim validation occurs when IdP JWKS is integrated;
-    // preserve strict 400 validation if malformed JWT structure.
-    String[] segments = logoutToken.split("\\.");
-    if (segments.length != 3) {
-      return ResponseEntity.badRequest()
-          .body(Map.of("error", "invalid_token", "message", "Định dạng logout_token không hợp lệ."));
-    }
-    return ResponseEntity.ok()
-        .header(HttpHeaders.CACHE_CONTROL, "no-store")
-        .body(Map.of("status", "accepted"));
   }
 
   private void invalidateLocalSession(HttpServletRequest request, HttpServletResponse response) {
     HttpSession session = request.getSession(false);
     if (session != null) {
       sessionStore.remove(session.getId());
-      session.invalidate();
+      try {
+        session.invalidate();
+      } catch (IllegalStateException alreadyInvalidated) {
+        // The RP session store may already have invalidated the servlet session.
+      }
     }
     SecurityContextHolder.clearContext();
 
@@ -260,13 +268,12 @@ public class LabSessionController {
     response.addHeader(HttpHeaders.SET_COOKIE, clearCookie.toString());
   }
 
+  private static ResponseCookie logoutCookie(String state, Duration maxAge) {
+    return ResponseCookie.from(LOGOUT_COOKIE, state)
+        .secure(true).httpOnly(true).sameSite("Lax").path("/").maxAge(maxAge).build();
+  }
+
   private boolean isAllowedOrigin(HttpServletRequest request) {
-    String origin = request.getHeader(HttpHeaders.ORIGIN);
-    if (origin == null || origin.isBlank()) {
-      // Allow same-origin test harness / MockMvc requests without Origin header;
-      // browser cross-origin requests always include Origin and are verified strictly.
-      return true;
-    }
-    return properties.getOrigin().equalsIgnoreCase(origin.trim());
+    return properties.getOrigin().equals(request.getHeader(HttpHeaders.ORIGIN));
   }
 }

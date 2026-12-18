@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import {
   APP_IDENTITIES,
@@ -33,8 +33,10 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
   const identity = APP_IDENTITIES[appId];
   const resolvedNav = navItems ?? identity.defaultNav;
+  const isVisualizer = appId === 'sso-visualizer';
 
   return (
     <div className="hust-shell" data-app-id={appId}>
@@ -46,12 +48,14 @@ export function AppShell({
         <div className="hust-sim-banner-inner">
           <span className="hust-sim-banner-badge">
             <ShieldAlert size={14} strokeWidth={1.75} aria-hidden="true" />
-            <span>HUST SSO Lab — Academic Simulation System</span>
+            <span>{isVisualizer ? 'HUST SSO Lab — Academic Simulation System' : 'HUST SSO Lab'}</span>
           </span>
-          <span>
-            Dữ liệu và định danh giả lập phục vụ nghiên cứu an toàn thông tin tại{' '}
-            <span className="hust-mono">{identity.origin}</span>
-          </span>
+          {isVisualizer ? (
+            <span>
+              Dữ liệu và định danh giả lập phục vụ nghiên cứu an toàn thông tin tại{' '}
+              <span className="hust-mono">{identity.origin}</span>
+            </span>
+          ) : <span>Dữ liệu và tài khoản giả lập.</span>}
         </div>
       </div>
 
@@ -84,7 +88,7 @@ export function AppShell({
       {showSidebar && resolvedNav.length > 0 ? (
         <MobileNavigation
           open={mobileMenuOpen}
-          onClose={() => setMobileMenuOpen(false)}
+          onClose={closeMobileMenu}
           appId={appId}
           items={resolvedNav}
           activeId={activeNavId}
@@ -95,9 +99,7 @@ export function AppShell({
 
       <footer className="hust-footer">
         <div className="hust-footer-inner">
-          <span>
-            {identity.disclaimer} ({identity.inspiration})
-          </span>
+          {isVisualizer ? <span>{identity.disclaimer} ({identity.inspiration})</span> : null}
           <div className="hust-footer-links">
             {identity.officialReferences.map((ref) => (
               <a

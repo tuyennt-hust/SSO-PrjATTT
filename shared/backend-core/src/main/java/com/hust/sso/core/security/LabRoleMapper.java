@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Set;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 
 /**
  * Extracts allowlisted lab roles ({@code STUDENT}, {@code TEACHER}, {@code ADMIN}) from
@@ -36,10 +35,6 @@ public final class LabRoleMapper {
       } else if (raw != null && ALLOWED_ROLES.contains(raw)) {
         resolved.add(raw);
       }
-    }
-
-    if (authentication.getPrincipal() instanceof OidcUser oidcUser) {
-      collectFromClaimMap(oidcUser.getClaims(), resolved);
     }
 
     return new ArrayList<>(resolved);
@@ -73,7 +68,7 @@ public final class LabRoleMapper {
 
   public static String primaryRole(List<String> roles) {
     if (roles == null || roles.isEmpty()) {
-      return "STUDENT";
+      return null;
     }
     if (roles.contains("ADMIN")) {
       return "ADMIN";

@@ -12,7 +12,7 @@ export interface SsoLogoutActionProps {
 }
 
 export function SsoLogoutAction({
-  label = 'Đăng xuất toàn hệ thống (SSO)',
+  label = 'Đăng xuất toàn hệ thống',
   onSsoLogout,
   loading = false,
   disabled = false,

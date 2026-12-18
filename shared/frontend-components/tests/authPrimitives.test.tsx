@@ -25,10 +25,10 @@ describe('Auth UI Primitives — Props/Callbacks Only & Zero Password Forms', ()
       </div>,
     );
 
-    expect(screen.getByText('Phiên hoạt động (active)')).toBeInTheDocument();
-    expect(screen.getByText('Chưa có phiên (inactive)')).toBeInTheDocument();
-    expect(screen.getByText('Không xác định (unknown)')).toBeInTheDocument();
-    expect(screen.getByText('Phiên hết hạn (expired)')).toBeInTheDocument();
+    expect(screen.getByText('Đã đăng nhập')).toBeInTheDocument();
+    expect(screen.getByText('Chưa đăng nhập')).toBeInTheDocument();
+    expect(screen.getByText('Không rõ trạng thái')).toBeInTheDocument();
+    expect(screen.getByText('Phiên đã hết hạn')).toBeInTheDocument();
   });
 
   it('renders RoleBadge for STUDENT, TEACHER, and ADMIN', () => {
@@ -70,9 +70,9 @@ describe('Auth UI Primitives — Props/Callbacks Only & Zero Password Forms', ()
 
     expect(container.querySelector('input[type="password"]')).toBeNull();
 
-    await user.click(screen.getByRole('button', { name: 'Đăng nhập qua SSO (IdP)' }));
-    await user.click(screen.getByRole('button', { name: 'Đăng xuất ứng dụng (Local)' }));
-    await user.click(screen.getByRole('button', { name: 'Đăng xuất toàn hệ thống (SSO)' }));
+    await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    await user.click(screen.getByRole('button', { name: 'Đăng xuất ứng dụng' }));
+    await user.click(screen.getByRole('button', { name: 'Đăng xuất toàn hệ thống' }));
 
     expect(onLogin).toHaveBeenCalledTimes(1);
     expect(onLocalLogout).toHaveBeenCalledTimes(1);

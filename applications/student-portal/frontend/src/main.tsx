@@ -2,11 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import '@hust-sso/ui/styles.css';
 import {
-  Alert,
   AppShell,
   Badge,
   BffHttpError,
-  Breadcrumb,
   Card,
   ConfirmationDialog,
   EmptyState,
@@ -15,7 +13,6 @@ import {
   IdpUnavailableState,
   LocalLogoutAction,
   LoginAction,
-  MetricCard,
   PageHeader,
   SessionExpiredState,
   SessionStatusBadge,
@@ -28,7 +25,6 @@ import {
   ThemeProvider,
   ToastProvider,
   useBffSession,
-  useToast,
   bffGet,
   type SyntheticGradeRow,
   type SyntheticScheduleSlot,
@@ -65,7 +61,6 @@ export function StudentPortalApp() {
   const [schedule, setSchedule] = useState<SyntheticScheduleSlot[]>([]);
   const [account, setAccount] = useState<AccountDto | null>(null);
 
-  const { pushToast } = useToast();
   const {
     state,
     sessionStatus,
@@ -123,7 +118,7 @@ export function StudentPortalApp() {
         }
         setDataError(err.message);
       } else {
-        setDataError(err instanceof Error ? err.message : 'Không thể tải dữ liệu từ BFF.');
+        setDataError(err instanceof Error ? err.message : 'Không thể tải dữ liệu học vụ.');
       }
     } finally {
       setDataLoading(false);
@@ -142,20 +137,12 @@ export function StudentPortalApp() {
     }
   }, [loadStudentData, state]);
 
-  const handleLocalLogout = async () => {
-    await localLogout();
-    pushToast({
-      tone: 'info',
-      title: 'Đã đăng xuất Student Portal',
-      description: 'Phiên cục bộ đã xóa; phiên Keycloak và các RP khác không bị hủy.',
-    });
-  };
-
   return (
     <ThemeProvider appId="student-portal" syncDocumentAttribute>
       <AppShell
         appId="student-portal"
         activeNavId={activeNav}
+        showSidebar={state === 'authenticated'}
         onSelectNav={(id) => setActiveNav(id)}
         headerRight={
           state === 'authenticated' && session?.user ? (
@@ -168,7 +155,7 @@ export function StudentPortalApp() {
                 <div className="hust-auth-actions">
                   <LocalLogoutAction
                     loading={isBusy}
-                    onLocalLogout={() => void handleLocalLogout()}
+                    onLocalLogout={() => void localLogout()}
                   />
                   <SsoLogoutAction
                     loading={isBusy}
@@ -186,17 +173,11 @@ export function StudentPortalApp() {
         }
       >
         <PageHeader
-          breadcrumb={
-            <Breadcrumb
-              items={[
-                { label: 'Student Portal' },
-                { label: activeNav },
-              ]}
-            />
-          }
-          title="Cổng thông tin Sinh viên (Student Portal)"
-          description="Quản lý hồ sơ học vụ, kết quả học tập và thời khóa biểu giả lập qua Spring Boot BFF."
-          actions={<Badge tone="accent">Origin: student.hust-sso.test</Badge>}
+          title={state !== 'authenticated' ? 'Tổng quan học vụ'
+            : activeNav === 'schedule' ? 'Thời khóa biểu'
+            : activeNav === 'grades' ? 'Kết quả học tập'
+            : activeNav === 'account' ? 'Hồ sơ và tài khoản' : 'Tổng quan học vụ'}
+          description={activeNav === 'overview' ? 'Theo dõi lịch học và kết quả trong kỳ.' : undefined}
         />
 
         {state === 'loading' ? (
@@ -233,14 +214,7 @@ export function StudentPortalApp() {
 
         {state === 'unauthenticated' ? (
           <>
-            <Alert
-              tone="info"
-              title="Chưa đăng nhập phiên Student Portal"
-              action={<LoginAction size="sm" onLogin={() => login()} />}
-            >
-              Nhấn Đăng nhập qua SSO để bắt đầu luồng OIDC Authorization Code + PKCE tại Keycloak. Dữ liệu bên dưới là mẫu xem trước giả lập.
-            </Alert>
-            <Card title="Thời khóa biểu xem trước (Mẫu chưa đăng nhập)">
+            <Card title="Thời khóa biểu mẫu">
               <Table
                 caption="Dữ liệu mẫu giả lập trước khi xác thực"
                 rows={SYNTHETIC_SCHEDULE}
@@ -253,7 +227,7 @@ export function StudentPortalApp() {
                 ]}
               />
             </Card>
-            <Card title="Bảng điểm xem trước (Mẫu chưa đăng nhập)">
+            <Card title="Bảng điểm mẫu">
               <Table
                 caption="Dữ liệu mẫu giả lập trước khi xác thực"
                 rows={SYNTHETIC_GRADES}
@@ -271,14 +245,14 @@ export function StudentPortalApp() {
         {state === 'authenticated' ? (
           <>
             {dataLoading ? (
-              <Card title="Đang tải dữ liệu học vụ từ BFF…">
+              <Card title="Đang tải dữ liệu học vụ…">
                 <Skeleton lines={4} height="14px" />
               </Card>
             ) : null}
 
             {dataError ? (
               <ErrorState
-                title="Không tải được dữ liệu Student Portal"
+                title="Không tải được dữ liệu học vụ"
                 description={dataError}
               />
             ) : null}
@@ -292,42 +266,38 @@ export function StudentPortalApp() {
 
             {!dataLoading && !dataError && !sectionForbiddenRole ? (
               <>
-                {profile ? (
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                      gap: '12px',
-                    }}
-                  >
-                    <MetricCard label="CPA (BFF)" value={profile.cpa.toFixed(2)} note={profile.semester} />
-                    <MetricCard
-                      label="Tín chỉ tích lũy"
-                      value={`${profile.earnedCredits} / ${profile.totalCredits}`}
-                      note={profile.program}
-                    />
-                    <MetricCard label="Mã sinh viên (GL)" value={profile.studentId} note={profile.faculty} />
-                  </div>
+                {profile && (activeNav === 'overview' || activeNav === 'account') ? (
+                  <dl className="hust-academic-record" aria-label="Hồ sơ học vụ">
+                    <div><dt>Điểm tích lũy (CPA)</dt><dd>{profile.cpa.toFixed(2)}</dd></div>
+                    <div><dt>Tín chỉ tích lũy</dt><dd>{profile.earnedCredits} / {profile.totalCredits}</dd></div>
+                    <div><dt>Kỳ học</dt><dd>{profile.semester}</dd></div>
+                    {activeNav === 'account' ? (
+                      <>
+                        <div><dt>Mã sinh viên</dt><dd>{profile.studentId}</dd></div>
+                        <div><dt>Chương trình</dt><dd>{profile.program}</dd></div>
+                        <div><dt>Đơn vị</dt><dd>{profile.faculty}</dd></div>
+                      </>
+                    ) : null}
+                  </dl>
                 ) : null}
 
-                {(activeNav === 'overview' || activeNav === 'account') && account ? (
-                  <Card title="Thông tin tài khoản đã xác thực (/api/account)">
+                {activeNav === 'account' && account ? (
+                  <Card title="Thông tin tài khoản">
                     <div style={{ display: 'grid', gap: '6px', fontSize: 'var(--hust-text-sm)' }}>
                       <div><strong>Tên hiển thị:</strong> {account.displayName}</div>
                       <div><strong>Tên đăng nhập:</strong> <span className="hust-mono">{account.username}</span></div>
-                      <div><strong>Vai trò hiệu lực:</strong> <span className="hust-mono">{account.roles.join(', ')}</span></div>
-                      <div><strong>Origin BFF:</strong> <span className="hust-mono">{account.appOrigin}</span></div>
+                      <div><strong>Vai trò:</strong> <span className="hust-mono">{account.roles.join(', ')}</span></div>
                     </div>
                   </Card>
                 ) : null}
 
                 {(activeNav === 'overview' || activeNav === 'schedule') && profile ? (
-                  <Card title="Thời khóa biểu từ BFF (/api/schedule)">
+                  <Card title="Lịch trong kỳ">
                     {schedule.length === 0 ? (
                       <EmptyState title="Chưa có lịch học" description="Không có học phần nào trong kỳ giả lập." />
                     ) : (
                       <Table
-                        caption="Thời khóa biểu giả lập trả về từ Student BFF"
+                        caption="Thời khóa biểu"
                         rows={schedule}
                         getRowKey={(row) => `${row.day}-${row.courseCode}`}
                         columns={[
@@ -343,12 +313,12 @@ export function StudentPortalApp() {
                 ) : null}
 
                 {(activeNav === 'overview' || activeNav === 'grades') && profile ? (
-                  <Card title="Kết quả học tập từ BFF (/api/grades)">
+                  <Card title="Điểm theo học phần">
                     {grades.length === 0 ? (
                       <EmptyState title="Chưa có điểm học phần" />
                     ) : (
                       <Table
-                        caption="Bảng điểm giả lập trả về từ Student BFF"
+                        caption="Kết quả học tập"
                         rows={grades}
                         getRowKey={(row) => row.code}
                         columns={[
@@ -375,9 +345,9 @@ export function StudentPortalApp() {
             setSloDialogOpen(false);
             void ssoLogout();
           }}
-          title="Xác nhận đăng xuất toàn hệ thống (Single Logout)"
-          description="Thao tác này gửi POST /logout/sso kèm CSRF token để hủy phiên Student Portal và điều hướng sang Keycloak kết thúc phiên SSO."
-          confirmLabel="Đăng xuất SSO"
+          title="Đăng xuất toàn hệ thống?"
+          description="Thao tác này kết thúc phiên ở cả ba cổng học thuật."
+          confirmLabel="Đăng xuất toàn hệ thống"
           confirmVariant="danger"
           loading={isBusy}
         />

@@ -2,11 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import '@hust-sso/ui/styles.css';
 import {
-  Alert,
   AppShell,
   Badge,
   BffHttpError,
-  Breadcrumb,
   Button,
   Card,
   ConfirmationDialog,
@@ -36,10 +34,16 @@ import {
 interface LibraryResourceDetail {
   id: string;
   title: string;
-  accessTier: string;
+  accessTier: PublicBookMetadata['accessTier'];
   summary: string;
   referenceUrl: string;
 }
+
+const accessLabels: Record<PublicBookMetadata['accessTier'], string> = {
+  PUBLIC_CATALOG: 'Công khai',
+  TEACHING_RESOURCE: 'Giảng viên và quản trị viên',
+  RESTRICTED_LAB: 'Chỉ quản trị viên',
+};
 
 export function DigitalLibraryApp() {
   const [activeNav, setActiveNav] = useState('catalog');
@@ -127,25 +131,23 @@ export function DigitalLibraryApp() {
       pushToast({
         tone: 'error',
         title: 'Không mở được tài nguyên',
-        description: err instanceof Error ? err.message : 'Lỗi kết nối BFF.',
+        description: err instanceof Error ? err.message : 'Không thể kết nối tới thư viện.',
       });
     }
   };
 
-  const handleLocalLogout = async () => {
-    await localLogout();
-    pushToast({
-      tone: 'info',
-      title: 'Đã đăng xuất Digital Library',
-      description: 'Phiên cục bộ thư viện đã bị xóa.',
-    });
-  };
+  const visibleBooks = books.filter((book) => {
+    if (activeNav === 'collections') return book.accessTier === 'PUBLIC_CATALOG';
+    if (activeNav === 'restricted') return book.accessTier !== 'PUBLIC_CATALOG';
+    return true;
+  });
 
   return (
     <ThemeProvider appId="digital-library" syncDocumentAttribute>
       <AppShell
         appId="digital-library"
         activeNavId={activeNav}
+        showSidebar={state === 'authenticated'}
         onSelectNav={(id) => setActiveNav(id)}
         headerRight={
           state === 'authenticated' && session?.user ? (
@@ -158,7 +160,7 @@ export function DigitalLibraryApp() {
                 <div className="hust-auth-actions">
                   <LocalLogoutAction
                     loading={isBusy}
-                    onLocalLogout={() => void handleLocalLogout()}
+                    onLocalLogout={() => void localLogout()}
                   />
                   <SsoLogoutAction
                     loading={isBusy}
@@ -176,21 +178,14 @@ export function DigitalLibraryApp() {
         }
       >
         <PageHeader
-          breadcrumb={
-            <Breadcrumb
-              items={[
-                { label: 'Digital Library' },
-                { label: activeNav },
-              ]}
-            />
-          }
-          title="Thư viện số Học thuật (Digital Library)"
-          description="Tra cứu danh mục tài liệu và kiểm chứng phân quyền tài nguyên theo vai trò."
-          actions={<Badge tone="accent">Origin: library.hust-sso.test</Badge>}
+          title={state !== 'authenticated' ? 'Tra cứu danh mục'
+            : activeNav === 'collections' ? 'Giáo trình CNTT'
+            : activeNav === 'restricted' ? 'Tài nguyên hạn chế' : 'Tra cứu danh mục'}
+          description={state === 'unauthenticated' ? 'Danh mục tài liệu mẫu.' : undefined}
         />
 
         {state === 'loading' ? (
-          <Card title="Đang kiểm tra phiên Digital Library…">
+          <Card title="Đang tải…">
             <Skeleton lines={3} height="14px" />
           </Card>
         ) : null}
@@ -205,16 +200,9 @@ export function DigitalLibraryApp() {
 
         {state === 'unauthenticated' ? (
           <>
-            <Alert
-              tone="info"
-              title="Chưa đăng nhập phiên Digital Library"
-              action={<LoginAction size="sm" onLogin={() => login()} />}
-            >
-              Đăng nhập qua SSO để tra cứu API thật và kiểm tra quyền mở tài nguyên hạn chế.
-            </Alert>
-            <Card title="Danh mục xem trước (Mẫu chưa đăng nhập)">
+            <Card title="Tài liệu công khai">
               <Table
-                caption="Danh mục công khai giả lập trước khi đăng nhập"
+                caption="Danh mục công khai"
                 rows={PUBLIC_LIBRARY_CATALOG}
                 getRowKey={(b) => b.id}
                 columns={[
@@ -232,16 +220,16 @@ export function DigitalLibraryApp() {
             {resourceForbiddenRole ? (
               <ForbiddenState
                 requiredRole={resourceForbiddenRole}
-                description={`Tài nguyên yêu cầu vai trò ${resourceForbiddenRole}. Backend Digital Library BFF đã từ chối yêu cầu với HTTP 403.`}
+                description="Bạn cần quyền phù hợp để mở tài nguyên này."
                 onBack={() => setResourceForbiddenRole(null)}
               />
             ) : null}
 
-            <Card title="Tra cứu tài liệu (/api/books)">
+            <Card title="Tìm tài liệu" className="hust-library-catalog">
               <SearchInput
                 value={query}
                 onValueChange={setQuery}
-                placeholder="Tìm theo nhan đề, tác giả hoặc mã học phần (vd: IT4015, OAuth)…"
+                placeholder="Nhan đề, tác giả hoặc mã học phần"
                 aria-label="Tìm kiếm tài liệu thư viện"
               />
 
@@ -252,8 +240,8 @@ export function DigitalLibraryApp() {
 
               {!dataLoading && !dataError ? (
                 <Table
-                  caption="Danh mục từ Digital Library BFF"
-                  rows={books}
+                  caption="Kết quả tra cứu"
+                  rows={visibleBooks}
                   getRowKey={(b) => b.id}
                   columns={[
                     { key: 'code', header: 'Mã HP', render: (b) => <span className="hust-mono">{b.courseCode}</span> },
@@ -261,7 +249,7 @@ export function DigitalLibraryApp() {
                     { key: 'authors', header: 'Tác giả', render: (b) => b.authors },
                     {
                       key: 'tier',
-                      header: 'Bậc quyền',
+                      header: 'Quyền truy cập',
                       render: (b) => (
                         <Badge
                           tone={
@@ -272,7 +260,7 @@ export function DigitalLibraryApp() {
                                 : 'warning'
                           }
                         >
-                          {b.availabilityLabel}
+                          {accessLabels[b.accessTier]}
                         </Badge>
                       ),
                     },
@@ -300,7 +288,7 @@ export function DigitalLibraryApp() {
           open={Boolean(selectedResource)}
           onClose={() => setSelectedResource(null)}
           title={selectedResource?.title ?? 'Chi tiết tài nguyên'}
-          description={selectedResource ? `Bậc truy cập: ${selectedResource.accessTier}` : undefined}
+          description={selectedResource ? accessLabels[selectedResource.accessTier] : undefined}
           footer={
             <Button variant="primary" onClick={() => setSelectedResource(null)}>
               Đóng
@@ -324,9 +312,9 @@ export function DigitalLibraryApp() {
             setSloDialogOpen(false);
             void ssoLogout();
           }}
-          title="Xác nhận đăng xuất toàn hệ thống (Single Logout)"
-          description="Thao tác này hủy phiên Digital Library và điều hướng tới Keycloak để kết thúc phiên SSO."
-          confirmLabel="Đăng xuất SSO"
+          title="Đăng xuất toàn hệ thống?"
+          description="Thao tác này kết thúc phiên ở cả ba cổng học thuật."
+          confirmLabel="Đăng xuất toàn hệ thống"
           confirmVariant="danger"
           loading={isBusy}
         />

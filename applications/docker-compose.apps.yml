@@ -1,0 +1,58 @@
+name: hust-sso-lab-apps
+
+services:
+  student-portal:
+    build:
+      context: ..
+      dockerfile: applications/student-portal/Dockerfile
+    image: hust-sso-lab/student-portal-bff:0.1.0
+    environment:
+      LAB_STUDENT_CLIENT_SECRET: ${LAB_STUDENT_CLIENT_SECRET:?Missing LAB_STUDENT_CLIENT_SECRET}
+    volumes:
+      - ${LAB_CA_CERT_PATH:-../../HUST-SSO-LAB/secrets/tls/lab-ca.crt}:/run/certs/lab-ca.crt:ro
+    extra_hosts:
+      - "idp.hust-sso.test:${LAB_GATEWAY_IP:-172.31.253.10}"
+    networks:
+      edge:
+        aliases:
+          - student-bff
+    restart: unless-stopped
+
+  elearning:
+    build:
+      context: ..
+      dockerfile: applications/elearning/Dockerfile
+    image: hust-sso-lab/elearning-bff:0.1.0
+    environment:
+      LAB_ELEARNING_CLIENT_SECRET: ${LAB_ELEARNING_CLIENT_SECRET:?Missing LAB_ELEARNING_CLIENT_SECRET}
+    volumes:
+      - ${LAB_CA_CERT_PATH:-../../HUST-SSO-LAB/secrets/tls/lab-ca.crt}:/run/certs/lab-ca.crt:ro
+    extra_hosts:
+      - "idp.hust-sso.test:${LAB_GATEWAY_IP:-172.31.253.10}"
+    networks:
+      edge:
+        aliases:
+          - elearning-bff
+    restart: unless-stopped
+
+  digital-library:
+    build:
+      context: ..
+      dockerfile: applications/digital-library/Dockerfile
+    image: hust-sso-lab/digital-library-bff:0.1.0
+    environment:
+      LAB_LIBRARY_CLIENT_SECRET: ${LAB_LIBRARY_CLIENT_SECRET:?Missing LAB_LIBRARY_CLIENT_SECRET}
+    volumes:
+      - ${LAB_CA_CERT_PATH:-../../HUST-SSO-LAB/secrets/tls/lab-ca.crt}:/run/certs/lab-ca.crt:ro
+    extra_hosts:
+      - "idp.hust-sso.test:${LAB_GATEWAY_IP:-172.31.253.10}"
+    networks:
+      edge:
+        aliases:
+          - library-bff
+    restart: unless-stopped
+
+networks:
+  edge:
+    name: ${LAB_EDGE_NETWORK:-hust-sso-lab_edge}
+    external: true
