@@ -249,6 +249,11 @@
 - Standards và Spec xác nhận 18 tệp ngoài nhật ký của TV1 và 57 tệp ngoài nhật ký của TV2 khớp hai commit đã duyệt. Kiểm tra theme Keycloak 26.8.2, HTTPS, Discovery và JWKS đạt. Mã nguồn hợp nhất khớp các bản build đã kiểm chứng 03D-FINAL.
 - Chrome kiểm tra tích hợp lại sau khi lấy main mới vào TV2. Student callback, SSO ba RP, RBAC, local logout, re-entry và SLO đạt. Sáu container healthy. Log đã lọc nằm ở `local-evidence/03d-fix/03e-integrated-chrome.log`. MFA bằng OTP hợp lệ chưa kiểm chứng. TC01–TC29 vẫn `NOT RUN`.
 
+## 18/12/2026 · 04A · TV1
+
+- Gateway phục vụ bundle Visualizer tĩnh từ mount chỉ đọc tại `https://visualizer.hust-sso.test`. Compose dùng đường dẫn tương đối, hỗ trợ trỏ tới đầu ra TV3 trong cấu hình tách worktree. Cấu hình Nginx chỉ phục vụ trang gốc và tài nguyên Vite, áp CSP giới hạn kết nối tới ba RP. Quy trình build theo lockfile và triển khai ghi tại [DEPLOYMENT.md](docs/DEPLOYMENT.md#visualizer-tĩnh-04a).
+- `nginx -t` và Compose config đạt. Đã cập nhật riêng gateway. HTTPS năm hostname, Discovery, JWKS và tuyến audit phía host đạt. Giữ dữ liệu, CA và cấu hình máy hiện có. TC01–TC29 vẫn `NOT RUN`.
+
 ## 18/12/2026 · 04A · TV2
 
 - Kiểm tra CORS từ Visualizer phát hiện GET trạng thái tạo servlet session dù chưa đăng nhập. Nguyên nhân là handler CSRF nạp token ngay lúc xuất thuộc tính request. `LabSecurityConfiguration.java` bỏ thao tác nạp sớm riêng cho `GET /api/session/status`. Các route nghiệp vụ, phát hành CSRF proof và bảo vệ logout POST giữ hành vi đã duyệt.
