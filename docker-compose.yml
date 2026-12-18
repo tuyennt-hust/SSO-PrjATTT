@@ -74,6 +74,7 @@ services:
       - ./infrastructure/nginx/lab-proxy.inc:/etc/nginx/lab-proxy.inc:ro
       - ./secrets/tls/gateway.crt:/etc/nginx/tls/gateway.crt:ro
       - ./secrets/tls/gateway.key:/etc/nginx/tls/gateway.key:ro
+      - ${LAB_VISUALIZER_DIST:-./visualizer/dist}:/usr/share/nginx/visualizer:ro
     networks:
       edge:
         ipv4_address: ${LAB_GATEWAY_IP:-172.31.253.10}
