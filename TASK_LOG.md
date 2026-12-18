@@ -258,3 +258,15 @@
 
 - Kiểm tra CORS từ Visualizer phát hiện GET trạng thái tạo servlet session dù chưa đăng nhập. Nguyên nhân là handler CSRF nạp token ngay lúc xuất thuộc tính request. `LabSecurityConfiguration.java` bỏ thao tác nạp sớm riêng cho `GET /api/session/status`. Các route nghiệp vụ, phát hành CSRF proof và bảo vệ logout POST giữ hành vi đã duyệt.
 - `StudentPortalSecurityTests.java` tái hiện thất bại trước sửa rồi đạt sau sửa. Test kiểm phiên ẩn danh, danh sách thuộc tính servlet và bản ghi phiên nghiệp vụ của phiên có xác thực. Toàn backend đạt 31/31. Build và cập nhật cả ba BFF. HTTPS xác nhận CORS đúng origin, no-store và không phát cookie từ GET quan sát. TC01–TC29 vẫn `NOT RUN`.
+
+## 18/12/2026 · 04A · TV3
+
+- Thêm React/Vite Visualizer trong `visualizer/`. Giao diện tiếng Việt hiển thị ranh giới Browser, gateway, RP, Keycloak và mạng dữ liệu, cùng bốn kịch bản có nhãn mô phỏng. Dùng lại theme, danh tính RP và token thiết kế của UI dùng chung.
+- Dữ liệu trực tiếp lấy từ ba endpoint status có credentials và no-store. Lượt đọc có hạn và dừng khi tab ẩn. Parser chiếu đúng trường metadata định sẵn, lỗi cho `unknown`, lịch sử giữ 24 lần chuyển trong bộ nhớ tab. Probe và audit chờ 04B.
+- Chrome xác nhận một, hai và ba RP có phiên, local logout, SSO re-entry và SLO. Tiêm lỗi truyền tải và JSON hỏng vào lượt quan sát cho `unknown` đúng RP và khôi phục khi nối lại. Bước kiểm header phát hiện BFF tạo cookie khi quan sát chưa đăng nhập. Bản sửa TV2 và kiểm chứng cuối được thực hiện riêng. TC01–TC29 vẫn `NOT RUN`.
+- Bản cuối đạt 13/13 test Visualizer và build production. Chrome qua HTTPS kiểm chứng lại toàn bộ luồng sau khi cập nhật TV2. Bàn phím Tab, Enter và Space hoạt động. 390, 768, 1440 và 1920 px không tràn ngang, axe không phát hiện vi phạm trong bộ quy tắc đã chạy, Impeccable 4.13.1 / Engine 0.1.35 trả 0 trên desktop và mobile. UI/UX Pro Max hỗ trợ hệ màu, phân cấp và kiểm điểm focus. Standards và Spec đã rà source và bản sửa TV2. Ảnh và log đã lọc nằm ở `local-evidence/04a/`. MFA bằng OTP hợp lệ và luồng 04B chưa kiểm chứng.
+
+## 19/12/2026 · 04A-REVIEW · TV3
+
+- Standards và Spec đã kiểm đúng phạm vi 4 tệp TV1, 3 tệp TV2 và 15 tệp TV3. Cổng staged diff xác minh danh sách tệp và quét dấu hiệu bí mật. Hai lượt cập nhật main chỉ xung đột tại TASK_LOG.md và giữ nguyên nội dung từng mục.
+- Cài lại từ lockfile và đạt 13/13 test Visualizer. Dùng lại 31/31 test backend vì mã đã kiểm chứng giữ nguyên. Chrome qua HTTPS xác nhận login, SSO rồi local logout và SLO, cùng trạng thái unknown khi kết nối hoặc JSON lỗi. Probe và audit chờ 04B. MFA bằng OTP hợp lệ chưa xác minh và TC01–TC29 vẫn NOT RUN.
