@@ -253,3 +253,8 @@
 
 - Gateway phục vụ bundle Visualizer tĩnh từ mount chỉ đọc tại `https://visualizer.hust-sso.test`. Compose dùng đường dẫn tương đối, hỗ trợ trỏ tới đầu ra TV3 trong cấu hình tách worktree. Cấu hình Nginx chỉ phục vụ trang gốc và tài nguyên Vite, áp CSP giới hạn kết nối tới ba RP. Quy trình build theo lockfile và triển khai ghi tại [DEPLOYMENT.md](docs/DEPLOYMENT.md#visualizer-tĩnh-04a).
 - `nginx -t` và Compose config đạt. Đã cập nhật riêng gateway. HTTPS năm hostname, Discovery, JWKS và tuyến audit phía host đạt. Giữ dữ liệu, CA và cấu hình máy hiện có. TC01–TC29 vẫn `NOT RUN`.
+
+## 18/12/2026 · 04A · TV2
+
+- Kiểm tra CORS từ Visualizer phát hiện GET trạng thái tạo servlet session dù chưa đăng nhập. Nguyên nhân là handler CSRF nạp token ngay lúc xuất thuộc tính request. `LabSecurityConfiguration.java` bỏ thao tác nạp sớm riêng cho `GET /api/session/status`. Các route nghiệp vụ, phát hành CSRF proof và bảo vệ logout POST giữ hành vi đã duyệt.
+- `StudentPortalSecurityTests.java` tái hiện thất bại trước sửa rồi đạt sau sửa. Test kiểm phiên ẩn danh, danh sách thuộc tính servlet và bản ghi phiên nghiệp vụ của phiên có xác thực. Toàn backend đạt 31/31. Build và cập nhật cả ba BFF. HTTPS xác nhận CORS đúng origin, no-store và không phát cookie từ GET quan sát. TC01–TC29 vẫn `NOT RUN`.
