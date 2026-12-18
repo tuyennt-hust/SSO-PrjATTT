@@ -148,6 +148,21 @@ Người dùng chọn phương án A để cấu hình Windows hosts và xem xé
 2. Kiểm tra lại cả năm tên bằng resolver Windows và xác nhận các entry ngoài lab vẫn hiện diện. Giữ bản sao lưu trong hồ sơ cục bộ.
 3. Trên máy TV1, mở `certmgr.msc` bằng cùng tài khoản đã nhập CA. Trong **Trusted Root Certification Authorities → Certificates** của Current User, kiểm tra Subject `HUST SSO Lab Local CA` và gỡ đúng mục có thumbprint `CDA04D9EF68CFB74FD7E7BB748D25710CF56BBD2`. Xác nhận `Test-Path -LiteralPath 'Cert:\CurrentUser\Root\CDA04D9EF68CFB74FD7E7BB748D25710CF56BBD2'` trả `False`. Giữ nguyên Local Machine và các mục khác. Trên máy khác, chỉ gỡ chứng chỉ được ghi nhận là mới thêm tại máy đó, theo thumbprint đã lưu.
 
+## Giao diện xác thực Modern Keio
+
+Keycloak 26.8.2 nạp theme `hust-modern-keio` từ bind mount chỉ đọc. Theme kế thừa `keycloak.v2`. Layout, bản dịch và font Be Vietnam Pro đi cùng repository. Realm import mới chọn theme này, bật `vi` và `en`, và đặt `vi` làm mặc định. Keycloak vẫn ưu tiên lựa chọn ngôn ngữ phù hợp mà người dùng hoặc trình duyệt đã đặt.
+
+Với realm đã tồn tại, chạy `docker compose up -d --no-deps --wait keycloak` để bổ sung mount. Trong Keycloak Admin Console, chọn realm `hust-sso-lab`, đặt **Login theme** thành `hust-modern-keio`, bật **Internationalization**, chọn **Supported locales** là `vi` và `en`, rồi đặt **Default locale** thành `vi`. Nếu dùng Admin CLI đã xác thực, cập nhật đúng bốn trường bằng:
+
+```sh
+kcadm.sh update realms/hust-sso-lab -n -s loginTheme=hust-modern-keio \
+  -s internationalizationEnabled=true -s 'supportedLocales=["vi","en"]' -s defaultLocale=vi
+```
+
+Ghi lại bốn giá trị hiện tại trước khi áp dụng. Để hoàn tác giao diện trên realm đang chạy, khôi phục bốn giá trị đó trong Admin Console. Khi cập nhật tài nguyên đã được cache, đổi tên tệp CSS trong `theme.properties` hoặc tạo lại riêng container Keycloak để loại cache trong container. Sau đó kiểm tra Discovery và đăng nhập từ Student Portal. Giữ nguyên volume PostgreSQL và các cấu hình đăng nhập khác.
+
+Chạy `python identity-provider/tests/check-login-theme.py` để kiểm wiring, locale và tài nguyên địa phương. Khi nâng cấp Keycloak, dùng thêm `--parent-jar <đường-dẫn-jar-theme>` để đối chiếu shared layout với phiên bản upstream. Giấy phép Apache 2.0 của template và SIL OFL của font được lưu cùng theme.
+
 ## Hạng mục tích hợp tiếp theo
 
 1. TV1 và TV2 đối chiếu URI, truststore Java, mapper role/audience và luồng Authorization Code + PKCE khi có Student BFF. Tiếp tục đo và đối chiếu MFA, refresh và callback SLO.
