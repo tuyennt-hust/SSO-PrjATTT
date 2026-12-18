@@ -96,3 +96,37 @@
 
 - Preflight xác nhận TV1 ở `feat/tv1-identity-infrastructure`, HEAD `ba0244c`, với 5 tệp modified, 10 untracked và 0 staged. TV2 và TV3 sạch. `main` và bốn ref GitHub được kiểm tra đều ở `ba0244c`. Cấu hình Git author khớp checkpoint 02C-FIX và `git diff --check` đạt.
 - Phạm vi bàn giao gồm 15 tệp đã duyệt. Commit và push chỉ áp dụng cho nhánh TV1 sau khi audit Git index đạt. Báo cáo 02D ghi SHA và kết quả xác minh remote sau thao tác.
+
+## 15/12/2026 · Rà soát hiện trạng dự án
+
+- Đọc tài liệu dự án và đối chiếu ba worktree với các Git ref cục bộ. TV1 và TV3 ở `188b8e0`. `origin/main` lưu cục bộ ở `9ef8f89`, đã có PR #2 gồm 03A/03B. Worktree TV2 có thêm thay đổi 03C về Docker và Back-Channel Logout đang chờ review.
+- Xác nhận Visualizer, bộ test cấp lab và thực nghiệm vẫn là placeholder. Student BFF có route trạng thái phiên dùng chung, endpoint audit trả danh sách trống và probe trả 501. Các lượt build và test theo module được ghi trong nhật ký TV2. Kết quả chính thức `TC01`–`TC29` vẫn `NOT RUN`.
+- Thử kết nối HTTPS tới năm origin trong phiên rà soát, cả năm chưa kết nối được cổng 443. Không xác nhận được trạng thái container vì quyền đọc cấu hình Docker và `.env` bị giới hạn. Việc còn mở là kiểm chứng tích hợp IdP với ba RP, hoàn thiện audit/probe và Visualizer, sau đó thu kết quả test và thực nghiệm phục vụ bàn giao. Rà soát chỉ cập nhật nhật ký này.
+
+## 15/12/2026 · 03C-AUDIT · Runtime Recovery & Integration Review
+
+- Fetch ref thành công. TV1 và TV3 ở `188b8e0`, TV2 và `origin/main` ở `9ef8f89`. Giữ diff 03C của TV2 và mục rà soát trước của TV1. Review hai trục Standards và Spec bằng skill `code-review`, chẩn đoán từ DNS/TCP đến Docker và HTTPS bằng `diagnosing-bugs`. Đọc `tdd` để đối chiếu phạm vi test hiện có, chưa thực hiện vòng red–green.
+- Sandbox bị từ chối truy cập Docker Engine. Qua cơ chế phê duyệt, xác nhận ba container cũ ở trạng thái `Exited (255)`, rồi khởi động lại chính ba container đó. Cả ba healthy. Kiểm HTTPS bằng CA hiện có đạt cho năm hostname qua ánh xạ loopback của script. Discovery và JWKS HTTP 200, issuer đúng. Mạng edge và ba image BFF có sẵn, chưa có container ứng dụng.
+- Kết luận `FIX REQUIRED`. RestClient mới bỏ converter OAuth2 khi đổi code. Back-Channel Logout chỉ xóa bản ghi phụ và chưa hủy quyền của servlet session. Compose có nguy cơ ghi mật khẩu truststore vào log khởi động. Dừng trước bước chạy BFF và browser smoke. TC01–TC29 giữ `NOT RUN`. Không sửa mã nguồn. Việc tiếp theo là sửa các blocker, kiểm lại phiên thực qua API sau logout và xác minh luồng browser trên ba RP.
+
+## 17/12/2026 · 03C-RUNTIME · TV1
+
+- Realm `hust-sso-lab` yêu cầu email, tên và họ trong ngữ cảnh người dùng. Ba fixture đã có đủ tên và họ, thiếu email. `VERIFY_PROFILE` đang bật và được kích hoạt khi đăng nhập với hồ sơ thiếu thuộc tính bắt buộc. `verifyEmail` là cấu hình riêng và đang tắt.
+- Cập nhật duy nhất email của `lab-student`, `lab-teacher` và `lab-app-admin` qua Admin CLI trong realm hiện hữu. Mỗi địa chỉ dùng username tương ứng và miền `example.test`. Đọc lại xác nhận `emailVerified=false`, thông tin hồ sơ khác khớp trước thao tác và Teacher/Admin vẫn có `CONFIGURE_TOTP`. Thêm ba email vào realm JSON để tái lập cho lần import mới. Kiểm tra JSON đạt 3/3 fixture.
+- Cả sáu container healthy sau cập nhật. Kiểm HTTPS qua CA lab, Discovery, issuer, JWKS và công bố S256 đạt. Chrome dùng DNS và trust mặc định, Student đi qua callback OIDC và truy cập API điểm. Nhật ký TV2 ghi kết quả các luồng ứng dụng. TC01–TC29 vẫn `NOT RUN`.
+
+## 18/12/2026 · 03C-UI2 · Modern Keio
+
+- TV1 thêm theme native `hust-modern-keio` cho Keycloak 26.8.2. Kế thừa `keycloak.v2`. Shared layout bổ sung nhận diện lab, ba dịch vụ và thông báo tài khoản giả lập. Form, action, validation, session scripts và password visibility vẫn là của Keycloak. Tài nguyên gồm CSS, sáu tệp WOFF2 Be Vietnam Pro, bản dịch Việt/Anh và giấy phép. Realm mới có theme và locale mặc định tiếng Việt. Realm đã tồn tại được cập nhật bốn thuộc tính theme/locale qua Admin CLI; mẫu cấu hình bảo mật trước và sau khớp.
+- UI/UX Pro Max định hướng focus rõ, trường lớn và bảng màu đã duyệt. Impeccable 4.13.1 / Engine 0.1.35 quét Chrome qua CDP, exit 0. Standards và Spec rà layout, sở hữu file, tài nguyên và bản dịch. Đã bổ sung license Apache 2.0, kiểm đường dẫn CSS và giữ thông báo lockout giống lỗi thông tin xác thực thông thường trong tiếng Việt. Dùng chẩn đoán computed style để phát hiện stylesheet cũ còn cache sau restart, đổi tên asset và xác minh URL mới.
+- Regression Python đạt khi so với template gốc trích từ image đang chạy. Chrome mặc định TLS và DNS render ở 360, 390, 768, 1024, 1440 và 1920 px. Hai màn nhỏ xếp dọc và bốn màn còn lại đo 40/60. Sáu lượt kiểm font, nhãn, Tab focus và không tràn ngang đều đạt. Axe không báo vi phạm trong lượt quét login desktop. Đổi locale Anh/Việt và nút hiện/ẩn mật khẩu hoạt động.
+- Chrome xác minh sai thông tin đăng nhập, OIDC Student và API bảo vệ, SSO qua cả ba RP, local logout, SSO re-entry, xác nhận SLO theo theme và API sau SLO trả 401. Teacher và Admin tới màn thiết lập TOTP ở sáu chiều rộng. Không có fixture OTP đã đăng ký để kiểm mã hợp lệ; không ghi QR hoặc seed. Luồng cập nhật hồ sơ và lỗi xác thực 400 dùng theme. Sáu container healthy, HTTPS, Discovery và JWKS đạt. Ảnh và log đã lọc nằm tại `local-evidence/03c-ui2/`. TC01–TC29 vẫn `NOT RUN`.
+
+## 18/12/2026 · 03C-UI3 · TV1
+
+- Tinh gọn Modern Keio thành “Hệ thống xác thực tập trung”, giữ tên và biểu tượng ba dịch vụ, bỏ mô tả lặp. Rút gọn thông báo tài khoản giả lập và đồng bộ tiếng Anh. Giảm khoảng cách để phù hợp với phần nội dung đã rút gọn. Layout, màu, font và form Keycloak giữ thiết kế đã duyệt.
+- Đổi tên stylesheet để nạp tài nguyên mới, khởi động lại riêng Keycloak. Kiểm tra theme Python và HTTPS/Discovery/JWKS đạt. Chrome render login ở 390 và 1440 px, axe desktop không báo vi phạm trong nhóm kiểm tra đã chọn. Impeccable quét CDP exit 0. Ảnh login nằm trong `local-evidence/03c-ui3/`. TC01–TC29 vẫn `NOT RUN`.
+
+## 18/12/2026 · 03D-FIX · TV1
+
+- F04 bỏ khoảng trắng cuối dòng trong template Modern Keio. Checker chuẩn hóa khoảng trắng cuối dòng ở bản upstream trước khi đối chiếu phần layout kế thừa. Kiểm tra Python với JAR theme Keycloak 26.8.2 đang chạy đạt. Git index trống và TC01–TC29 vẫn `NOT RUN`.
