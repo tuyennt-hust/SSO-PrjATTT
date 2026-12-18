@@ -248,3 +248,10 @@
 - PR TV1 #3 đã merge vào `main` tại `1e86977`. Cả hai lượt đồng bộ trước PR chỉ xung đột `TASK_LOG.md`. Lịch sử hai nhánh được giữ đầy đủ và sắp theo ngày.
 - Standards và Spec xác nhận 18 tệp ngoài nhật ký của TV1 và 57 tệp ngoài nhật ký của TV2 khớp hai commit đã duyệt. Kiểm tra theme Keycloak 26.8.2, HTTPS, Discovery và JWKS đạt. Mã nguồn hợp nhất khớp các bản build đã kiểm chứng 03D-FINAL.
 - Chrome kiểm tra tích hợp lại sau khi lấy main mới vào TV2. Student callback, SSO ba RP, RBAC, local logout, re-entry và SLO đạt. Sáu container healthy. Log đã lọc nằm ở `local-evidence/03d-fix/03e-integrated-chrome.log`. MFA bằng OTP hợp lệ chưa kiểm chứng. TC01–TC29 vẫn `NOT RUN`.
+
+## 18/12/2026 · 04A · TV3
+
+- Thêm React/Vite Visualizer trong `visualizer/`. Giao diện tiếng Việt hiển thị ranh giới Browser, gateway, RP, Keycloak và mạng dữ liệu, cùng bốn kịch bản có nhãn mô phỏng. Dùng lại theme, danh tính RP và token thiết kế của UI dùng chung.
+- Dữ liệu trực tiếp lấy từ ba endpoint status có credentials và no-store. Lượt đọc có hạn và dừng khi tab ẩn. Parser chiếu đúng trường metadata định sẵn, lỗi cho `unknown`, lịch sử giữ 24 lần chuyển trong bộ nhớ tab. Probe và audit chờ 04B.
+- Chrome xác nhận một, hai và ba RP có phiên, local logout, SSO re-entry và SLO. Tiêm lỗi truyền tải và JSON hỏng vào lượt quan sát cho `unknown` đúng RP và khôi phục khi nối lại. Bước kiểm header phát hiện BFF tạo cookie khi quan sát chưa đăng nhập. Bản sửa TV2 và kiểm chứng cuối được thực hiện riêng. TC01–TC29 vẫn `NOT RUN`.
+- Bản cuối đạt 13/13 test Visualizer và build production. Chrome qua HTTPS kiểm chứng lại toàn bộ luồng sau khi cập nhật TV2. Bàn phím Tab, Enter và Space hoạt động. 390, 768, 1440 và 1920 px không tràn ngang, axe không phát hiện vi phạm trong bộ quy tắc đã chạy, Impeccable 4.13.1 / Engine 0.1.35 trả 0 trên desktop và mobile. UI/UX Pro Max hỗ trợ hệ màu, phân cấp và kiểm điểm focus. Standards và Spec đã rà source và bản sửa TV2. Ảnh và log đã lọc nằm ở `local-evidence/04a/`. MFA bằng OTP hợp lệ và luồng 04B chưa kiểm chứng.
