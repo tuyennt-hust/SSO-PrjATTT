@@ -297,3 +297,19 @@
 ## 19/12/2026 · 04B-REVIEW · TV2
 
 - Rà soát Standards và Spec đối với giao dịch probe, xác minh OIDC, cổng quyền ADMIN và projection audit. Dùng lại log Maven 35/35. Chrome từ origin Visualizer xác nhận audit ẩn danh trả 401 và `Cache-Control: no-store`. Đối chiếu minh chứng 04B-FIX cho Teacher/Student bị từ chối và Admin đọc được audit sau MFA. TC01–TC29 giữ `NOT RUN`.
+
+## 19/12/2026 · 04B · TV3
+
+- Visualizer có nút probe trực tiếp, kiểm origin, cửa sổ, correlation và schema. Trường hợp không quan sát được IdP hiển thị `unknown` cùng thời điểm thử. Audit đọc sau thao tác của người dùng và xóa danh sách khi tab ẩn hoặc quan sát thấy phiên/quyền mất hiệu lực. Không lưu dữ liệu vào browser storage.
+- Vitest 15/15 và build Vite đạt. Chrome xác nhận probe trước/sau đăng nhập, local logout và SLO. Ảnh desktop/mobile và log đã lọc nằm trong `local-evidence/04b/`. Impeccable trên giao diện đã render trả 0 phát hiện. MFA bằng OTP hợp lệ chưa xác minh. TC01–TC29 vẫn `NOT RUN`.
+
+## 19/12/2026 · 04B-FIX · TV3
+
+- Nghiệm thu MFA thực tế qua HTTPS với OTP nhập tay trên Chrome: `lab-teacher` bị từ chối khi nhập OTP sai, đăng nhập thành công với TOTP hợp lệ, SSO đủ 3 RP, probe `reusable`, bị từ chối đọc Audit (`HTTP 403`), và SLO xóa sạch 3 RP qua Back-Channel Logout trên mạng cô lập `identity-gateway`.
+- `lab-app-admin` đăng nhập TOTP hợp lệ, đọc thành công sự kiện Audit đã lọc theo allowlist (`no-store`, không PII/token), tự động xóa danh sách Audit khỏi DOM sau local logout; `lab-student` bị từ chối Audit (`HTTP 403`).
+- Regression: Vitest `15/15`, Vite build đạt, Maven TV2 `35/35` (24 + 7 + 2 + 2), 6/6 container `healthy`, Impeccable trên Visualizer khi hiển thị Audit chỉ còn 1 advisory `straggler` ở `figcaption` (exit 0). Minh chứng không nhạy cảm nằm ở `local-evidence/04b-fix/`. TC01–TC29 giữ `NOT RUN`.
+
+## 19/12/2026 · 04B-REVIEW · TV3
+
+- Rà soát Standards và Spec, cập nhật `visualizer/src/Architecture.tsx` và `visualizer/README.md` theo ADR-012. Đã gỡ giá trị mã thử khỏi nhật ký 04B-FIX và giữ kết quả bị từ chối. Dùng lại ảnh chụp cùng ghi nhận Chrome cho nghiệm thu MFA và audit.
+- Vitest 15/15 và Vite build đạt sau khi sửa sơ đồ. Chrome headless xác nhận Keycloak hiển thị ngoài vùng `edge`, sơ đồ không tràn ngang ở 390 và 1440 px, và Tab tới username/password hiện viền focus navy 2 px. TC01–TC29 giữ `NOT RUN`.
