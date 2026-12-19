@@ -321,7 +321,19 @@
 - Keycloak chỉ được dừng và khởi động lại bằng container hiện có sau khi được phê duyệt. Giữ volume PostgreSQL, realm, TLS, tài khoản và topology ADR-012. TC01–TC29 giữ `NOT RUN`.
 - Hậu kiểm xác nhận 6/6 container chính và 4/4 baseline healthy, Discovery/JWKS và tuyến kiểm tra HTTPS đạt. Keycloak chỉ nối hai mạng identity nội bộ, gateway nối `edge` và `identity-gateway`, ba BFF chỉ nối `edge`. PostgreSQL vẫn dùng `hust-sso-lab_postgres-data`. TTL vẫn 180 giây, còn ba credential mật khẩu và một đăng ký TOTP cho từng tài khoản Teacher và Admin.
 
+## 19/12/2026 · 04C-RESUME · TV3
+
+- Kiểm kê và ghi SHA-256 dữ liệu checkpoint. Tính lại 36/36 quan sát từ sáu cặp, phân biệt mốc hiển thị bảng Library với dữ liệu thật. Giữ nguyên checkpoint và lưu riêng lượt trung gian vẫn dùng mốc cũ. Lượt chính dùng hàng sách đã tải và tiến độ học phần đã xác thực, sáu cặp và 36/36 quan sát đạt. Bộ phân tích loại cặp thiếu khỏi thống kê và giữ dòng lỗi trong CSV. Kiểm tra độc lập từ CSV xác nhận median/IQR theo app và tổng workflow.
+- Baseline và SSO lần lượt cần ba và một lần gửi mật khẩu. Tổng truy cập trung vị 1.343,35 và 1.718,56 ms, IQR 241,30 và 269,62 ms. Hiệu theo cặp trung vị +306,20 ms, IQR 317,22 ms. Lưu số liệu, SVG, giới hạn và hướng dẫn tại [experiments/README.md](experiments/README.md).
+- Dùng minh chứng checkpoint cho cô lập phiên, local logout, SLO và JWT offline tổng hợp. Lượt outage đầu thiếu bằng chứng ở mốc đăng nhập mới nhưng khôi phục Discovery/JWKS về 200. Lượt thử lại có phê duyệt ghi nhận 504 khi đăng nhập mới, 200 trước hạn, 503 trong 4.050–4.059 ms sau hạn, và ba baseline vẫn trả 200. Sau khi khởi động lại cùng container, Discovery/JWKS, đăng nhập mới và ba phiên RP đều trả 200.
+- Standards và Spec rà soát độc lập. Đã sửa containment file tĩnh, mốc nội dung, lọc dữ liệu lỗi, điều kiện đủ cặp, lưu bằng chứng outage và tự phục hồi. Baseline và analyzer đạt 3/3 test Node. Không dùng lại ảnh hay thực hiện lại MFA thủ công. TC01–TC29 giữ `NOT RUN`.
+
 ## 19/12/2026 · 04C-COOKIE-FIX · TV1
 
 - Gateway SSO lọc cookie theo RP, giữ cookie logout và binding probe đúng state trên callback Student. Gateway baseline giữ cookie phiên và CSRF đăng nhập riêng. Cả hai bỏ tên cookie được phép bị lặp. Header Set-Cookie, tuyến Keycloak, cổng và profile Compose giữ nguyên.
 - Test Nginx cô lập tái hiện lỗi baseline cookie đến SSO trước sửa và đạt 20/20 sau sửa. Hai gateway đều đạt `nginx -t` trước khi reload. HTTPS, Discovery và JWKS đạt, 6/6 container chính và 4/4 baseline healthy. Hậu kiểm chỉ đọc xác nhận mạng ADR-012, volume PostgreSQL, ba credential mật khẩu và hai đăng ký TOTP. TC01–TC29 giữ `NOT RUN`.
+
+## 19/12/2026 · 04C-COOKIE-FIX · TV3
+
+- Test upstream Nginx dùng cookie giả lập thất bại trước bản sửa và đạt 20/20 sau sửa. Chrome xác nhận baseline và SSO hoạt động trong cùng profile với phiên riêng, logout đúng phạm vi, SSO/SLO ba RP và POST thiếu CSRF bị từ chối. Bằng chứng `experiments/results/cookie-isolation-regression.json` chỉ giữ tên và thuộc tính cookie, trạng thái và thời gian.
+- Đo lại sau khi sửa đường chuyển tiếp với sáu cặp và 36/36 quan sát đạt. Bộ chính `experiments/results/cookie-isolation/` giữ median truy cập 1.145,38 và 1.370,22 ms, hiệu theo cặp +237,33 ms, mật khẩu 3 và 1. Tính lại thống kê từ CSV. Giữ nguyên tất cả bộ cũ, dùng lại bằng chứng outage. TC01–TC29 giữ `NOT RUN`.

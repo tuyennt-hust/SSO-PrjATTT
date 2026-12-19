@@ -1,0 +1,46 @@
+{
+  "status": "INCOMPLETE",
+  "startedAtUtc": "2026-12-19T03:03:38.746Z",
+  "requestTimeoutMs": 12000,
+  "preflight": {
+    "discoveryStatus": 200,
+    "jwksStatus": 200
+  },
+  "accessTokenTtlReferenceSeconds": 180,
+  "beforeOutage": [
+    {
+      "app": "student-portal",
+      "status": 200,
+      "elapsedMs": 207,
+      "idpUnavailable": false,
+      "submittedPassword": true,
+      "authenticatedAtUtc": "2026-12-19T03:03:53.690Z"
+    },
+    {
+      "app": "elearning",
+      "status": 200,
+      "elapsedMs": 1937,
+      "idpUnavailable": false,
+      "submittedPassword": false,
+      "authenticatedAtUtc": "2026-12-19T03:03:59.950Z"
+    },
+    {
+      "app": "digital-library",
+      "status": 200,
+      "elapsedMs": 624,
+      "idpUnavailable": false,
+      "submittedPassword": false,
+      "authenticatedAtUtc": "2026-12-19T03:04:06.199Z"
+    }
+  ],
+  "outageStartedAtUtc": "2026-12-19T03:04:17.200Z",
+  "restoredAtUtc": "2026-12-19T03:05:17.492Z",
+  "failedPhase": "new_login_and_early_protected_requests",
+  "failure": "operation_failed",
+  "recovery": {
+    "discoveryStatus": 200,
+    "jwksStatus": 200
+  },
+  "recoveryFailure": "recovery_check_failed",
+  "browserCleanupFailure": true
+}

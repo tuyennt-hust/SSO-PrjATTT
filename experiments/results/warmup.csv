@@ -1,0 +1,7 @@
+run_id,group,pair_id,trial_order,execution_mode,app,profile,password_submissions,auth_duration_ms,access_duration_ms,outcome,config_ref,error,evidence_id
+"WARMUP-BASE","baseline",0,"warmup","automated_chrome_cdp","student-portal","hust-exp-baseline-p0-mqvSbp",1,216.56,420.84,"PASS","3d2afd628871d1bf96176e1e51938a88dddd598c","","EV-04C-WARMUP-BASE"
+"WARMUP-BASE","baseline",0,"warmup","automated_chrome_cdp","elearning","hust-exp-baseline-p0-mqvSbp",1,200.14,329.2,"PASS","3d2afd628871d1bf96176e1e51938a88dddd598c","","EV-04C-WARMUP-BASE"
+"WARMUP-BASE","baseline",0,"warmup","automated_chrome_cdp","digital-library","hust-exp-baseline-p0-mqvSbp",1,175.65,262.19,"PASS","3d2afd628871d1bf96176e1e51938a88dddd598c","","EV-04C-WARMUP-BASE"
+"WARMUP-SSO","sso",0,"warmup","automated_chrome_cdp","student-portal","hust-exp-sso-p0-HNnjoH",1,457.45,696.09,"PASS","3d2afd628871d1bf96176e1e51938a88dddd598c","","EV-04C-WARMUP-SSO"
+"WARMUP-SSO","sso",0,"warmup","automated_chrome_cdp","elearning","hust-exp-sso-p0-HNnjoH",0,170.37,400.45,"PASS","3d2afd628871d1bf96176e1e51938a88dddd598c","","EV-04C-WARMUP-SSO"
+"WARMUP-SSO","sso",0,"warmup","automated_chrome_cdp","digital-library","hust-exp-sso-p0-HNnjoH",0,151.24,248.02,"PASS","3d2afd628871d1bf96176e1e51938a88dddd598c","","EV-04C-WARMUP-SSO"

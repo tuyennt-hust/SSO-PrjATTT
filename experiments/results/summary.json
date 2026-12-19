@@ -1,0 +1,245 @@
+{
+  "totalRows": 36,
+  "passedRows": 36,
+  "failedRows": 0,
+  "perApp": {
+    "baseline": {
+      "student-portal": {
+        "authMs": {
+          "n": 6,
+          "min": 191.16,
+          "q1": 197.09,
+          "median": 206.01,
+          "q3": 214.56,
+          "iqr": 17.46,
+          "max": 221.31
+        },
+        "accessMs": {
+          "n": 6,
+          "min": 414.59,
+          "q1": 419.05,
+          "median": 437.79,
+          "q3": 465.77,
+          "iqr": 46.72,
+          "max": 477.64
+        },
+        "passwordSubmissions": {
+          "n": 6,
+          "min": 1,
+          "q1": 1,
+          "median": 1,
+          "q3": 1,
+          "iqr": 0,
+          "max": 1
+        }
+      },
+      "elearning": {
+        "authMs": {
+          "n": 6,
+          "min": 163.5,
+          "q1": 169.28,
+          "median": 169.72,
+          "q3": 170.73,
+          "iqr": 1.45,
+          "max": 178.02
+        },
+        "accessMs": {
+          "n": 6,
+          "min": 242.5,
+          "q1": 252.8,
+          "median": 280.99,
+          "q3": 302.17,
+          "iqr": 49.37,
+          "max": 315.44
+        },
+        "passwordSubmissions": {
+          "n": 6,
+          "min": 1,
+          "q1": 1,
+          "median": 1,
+          "q3": 1,
+          "iqr": 0,
+          "max": 1
+        }
+      },
+      "digital-library": {
+        "authMs": {
+          "n": 6,
+          "min": 168.41,
+          "q1": 169.11,
+          "median": 171.26,
+          "q3": 174.66,
+          "iqr": 5.55,
+          "max": 186.17
+        },
+        "accessMs": {
+          "n": 6,
+          "min": 261.85,
+          "q1": 300.66,
+          "median": 306.75,
+          "q3": 318.96,
+          "iqr": 18.3,
+          "max": 356.53
+        },
+        "passwordSubmissions": {
+          "n": 6,
+          "min": 1,
+          "q1": 1,
+          "median": 1,
+          "q3": 1,
+          "iqr": 0,
+          "max": 1
+        }
+      }
+    },
+    "sso": {
+      "student-portal": {
+        "authMs": {
+          "n": 6,
+          "min": 299.11,
+          "q1": 327.5,
+          "median": 361.38,
+          "q3": 380.85,
+          "iqr": 53.34,
+          "max": 414.66
+        },
+        "accessMs": {
+          "n": 6,
+          "min": 562.24,
+          "q1": 581.68,
+          "median": 605.84,
+          "q3": 662.83,
+          "iqr": 81.15,
+          "max": 732.67
+        },
+        "passwordSubmissions": {
+          "n": 6,
+          "min": 1,
+          "q1": 1,
+          "median": 1,
+          "q3": 1,
+          "iqr": 0,
+          "max": 1
+        }
+      },
+      "elearning": {
+        "authMs": {
+          "n": 6,
+          "min": 153.34,
+          "q1": 174.12,
+          "median": 201.38,
+          "q3": 217.81,
+          "iqr": 43.69,
+          "max": 238.26
+        },
+        "accessMs": {
+          "n": 6,
+          "min": 309.01,
+          "q1": 319.58,
+          "median": 324.93,
+          "q3": 362.77,
+          "iqr": 43.19,
+          "max": 390.29
+        },
+        "passwordSubmissions": {
+          "n": 6,
+          "min": 0,
+          "q1": 0,
+          "median": 0,
+          "q3": 0,
+          "iqr": 0,
+          "max": 0
+        }
+      },
+      "digital-library": {
+        "authMs": {
+          "n": 6,
+          "min": 153.26,
+          "q1": 174.67,
+          "median": 185.71,
+          "q3": 212.22,
+          "iqr": 37.56,
+          "max": 235.15
+        },
+        "accessMs": {
+          "n": 6,
+          "min": 239.31,
+          "q1": 274.1,
+          "median": 315.51,
+          "q3": 325.25,
+          "iqr": 51.15,
+          "max": 396.08
+        },
+        "passwordSubmissions": {
+          "n": 6,
+          "min": 0,
+          "q1": 0,
+          "median": 0,
+          "q3": 0,
+          "iqr": 0,
+          "max": 0
+        }
+      }
+    }
+  },
+  "totalWorkflow": {
+    "baseline": {
+      "authMs": {
+        "n": 6,
+        "min": 530.52,
+        "q1": 543.39,
+        "median": 545.57,
+        "q3": 558.76,
+        "iqr": 15.37,
+        "max": 570.98
+      },
+      "accessMs": {
+        "n": 6,
+        "min": 992.27,
+        "q1": 1025.17,
+        "median": 1037.78,
+        "q3": 1039.07,
+        "iqr": 13.9,
+        "max": 1053.5
+      },
+      "passwordSubmissions": {
+        "n": 6,
+        "min": 3,
+        "q1": 3,
+        "median": 3,
+        "q3": 3,
+        "iqr": 0,
+        "max": 3
+      }
+    },
+    "sso": {
+      "authMs": {
+        "n": 6,
+        "min": 653.73,
+        "q1": 715.49,
+        "median": 739.76,
+        "q3": 785.26,
+        "iqr": 69.77,
+        "max": 833.57
+      },
+      "accessMs": {
+        "n": 6,
+        "min": 1165.61,
+        "q1": 1187.38,
+        "median": 1245,
+        "q3": 1339.77,
+        "iqr": 152.4,
+        "max": 1464.47
+      },
+      "passwordSubmissions": {
+        "n": 6,
+        "min": 1,
+        "q1": 1,
+        "median": 1,
+        "q3": 1,
+        "iqr": 0,
+        "max": 1
+      }
+    }
+  }
+}

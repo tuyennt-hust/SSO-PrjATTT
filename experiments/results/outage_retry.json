@@ -1,0 +1,150 @@
+{
+  "status": "PASS",
+  "startedAtUtc": "2026-12-19T03:09:37.815Z",
+  "requestTimeoutMs": 12000,
+  "preflight": {
+    "discoveryStatus": 200,
+    "jwksStatus": 200
+  },
+  "accessTokenTtlReferenceSeconds": 180,
+  "beforeOutage": [
+    {
+      "app": "student-portal",
+      "status": 200,
+      "elapsedMs": 28,
+      "idpUnavailable": false,
+      "submittedPassword": true,
+      "authenticatedAtUtc": "2026-12-19T03:09:39.811Z"
+    },
+    {
+      "app": "elearning",
+      "status": 200,
+      "elapsedMs": 29,
+      "idpUnavailable": false,
+      "submittedPassword": false,
+      "authenticatedAtUtc": "2026-12-19T03:09:40.056Z"
+    },
+    {
+      "app": "digital-library",
+      "status": 200,
+      "elapsedMs": 22,
+      "idpUnavailable": false,
+      "submittedPassword": false,
+      "authenticatedAtUtc": "2026-12-19T03:09:40.317Z"
+    }
+  ],
+  "outageStartedAtUtc": "2026-12-19T03:09:42.228Z",
+  "newLoginDuringOutage": {
+    "steps": [
+      {
+        "service": "student-portal",
+        "status": 302
+      },
+      {
+        "service": "student-portal",
+        "status": 302
+      },
+      {
+        "service": "idp",
+        "status": 504
+      }
+    ],
+    "elapsedMs": 3038
+  },
+  "existingBeforeExpiry": [
+    {
+      "app": "student-portal",
+      "status": 200,
+      "elapsedMs": 21,
+      "idpUnavailable": false
+    },
+    {
+      "app": "elearning",
+      "status": 200,
+      "elapsedMs": 16,
+      "idpUnavailable": false
+    },
+    {
+      "app": "digital-library",
+      "status": 200,
+      "elapsedMs": 16,
+      "idpUnavailable": false
+    }
+  ],
+  "baselineDuringOutage": [
+    {
+      "app": "student-portal",
+      "status": 200,
+      "elapsedMs": 67,
+      "idpUnavailable": false,
+      "submittedPassword": true
+    },
+    {
+      "app": "elearning",
+      "status": 200,
+      "elapsedMs": 24,
+      "idpUnavailable": false,
+      "submittedPassword": true
+    },
+    {
+      "app": "digital-library",
+      "status": 200,
+      "elapsedMs": 9,
+      "idpUnavailable": false,
+      "submittedPassword": true
+    }
+  ],
+  "accessTokenExpiryBoundUtc": "2026-12-19T03:12:40.317Z",
+  "existingAfterExpiry": [
+    {
+      "app": "student-portal",
+      "status": 503,
+      "elapsedMs": 4054,
+      "idpUnavailable": true
+    },
+    {
+      "app": "elearning",
+      "status": 503,
+      "elapsedMs": 4050,
+      "idpUnavailable": true
+    },
+    {
+      "app": "digital-library",
+      "status": 503,
+      "elapsedMs": 4059,
+      "idpUnavailable": true
+    }
+  ],
+  "outageChecksPassed": true,
+  "restoredAtUtc": "2026-12-19T03:13:03.220Z",
+  "recovery": {
+    "discoveryStatus": 200,
+    "jwksStatus": 200,
+    "newLogin": {
+      "status": 200,
+      "elapsedMs": 17,
+      "idpUnavailable": false,
+      "submittedPassword": true
+    },
+    "existingRpStatuses": [
+      {
+        "app": "student-portal",
+        "status": 200,
+        "elapsedMs": 445,
+        "idpUnavailable": false
+      },
+      {
+        "app": "elearning",
+        "status": 200,
+        "elapsedMs": 1047,
+        "idpUnavailable": false
+      },
+      {
+        "app": "digital-library",
+        "status": 200,
+        "elapsedMs": 177,
+        "idpUnavailable": false
+      }
+    ]
+  }
+}
