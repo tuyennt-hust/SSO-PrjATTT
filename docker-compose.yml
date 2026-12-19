@@ -32,7 +32,7 @@ services:
       KC_HOSTNAME_STRICT: "true"
       KC_HTTP_ENABLED: "true"
       KC_PROXY_HEADERS: xforwarded
-      KC_PROXY_TRUSTED_ADDRESSES: ${LAB_GATEWAY_IP:-172.31.253.10}
+      KC_PROXY_TRUSTED_ADDRESSES: ${LAB_IDP_GATEWAY_IP:-172.31.254.10}
       KC_HEALTH_ENABLED: "true"
       KC_METRICS_ENABLED: "true"
       KC_HTTP_MANAGEMENT_SCHEME: http
@@ -43,12 +43,13 @@ services:
       LAB_STUDENT_PASSWORD: ${LAB_STUDENT_PASSWORD:?Missing Student fixture password}
       LAB_TEACHER_PASSWORD: ${LAB_TEACHER_PASSWORD:?Missing Teacher fixture password}
       LAB_APP_ADMIN_PASSWORD: ${LAB_APP_ADMIN_PASSWORD:?Missing Admin fixture password}
+      LAB_AUDIT_READER_SECRET: ${LAB_AUDIT_READER_SECRET:?Run identity-provider/configure-audit.py --prepare}
     volumes:
       - ./identity-provider/realm/hust-sso-lab-realm.json:/opt/keycloak/data/import/hust-sso-lab-realm.json:ro
       - ./identity-provider/themes/hust-modern-keio:/opt/keycloak/themes/hust-modern-keio:ro
       - ./secrets/tls/lab-ca.crt:/opt/keycloak/conf/lab-ca.crt:ro
     networks:
-      - edge
+      - identity-gateway
       - identity-data
     depends_on:
       postgres:
@@ -84,6 +85,14 @@ services:
           - elearning.hust-sso.test
           - library.hust-sso.test
           - visualizer.hust-sso.test
+      identity-gateway:
+        ipv4_address: ${LAB_IDP_GATEWAY_IP:-172.31.254.10}
+        aliases:
+          - idp.hust-sso.test
+          - student.hust-sso.test
+          - elearning.hust-sso.test
+          - library.hust-sso.test
+          - visualizer.hust-sso.test
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/healthz"]
       interval: 5s
@@ -95,6 +104,11 @@ networks:
     ipam:
       config:
         - subnet: ${LAB_EDGE_SUBNET:-172.31.253.0/24}
+  identity-gateway:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${LAB_IDP_SUBNET:-172.31.254.0/24}
   identity-data:
     internal: true
 
