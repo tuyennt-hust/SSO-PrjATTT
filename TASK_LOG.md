@@ -313,3 +313,15 @@
 
 - Rà soát Standards và Spec, cập nhật `visualizer/src/Architecture.tsx` và `visualizer/README.md` theo ADR-012. Đã gỡ giá trị mã thử khỏi nhật ký 04B-FIX và giữ kết quả bị từ chối. Dùng lại ảnh chụp cùng ghi nhận Chrome cho nghiệm thu MFA và audit.
 - Vitest 15/15 và Vite build đạt sau khi sửa sơ đồ. Chrome headless xác nhận Keycloak hiển thị ngoài vùng `edge`, sơ đồ không tràn ngang ở 390 và 1440 px, và Tab tới username/password hiện viền focus navy 2 px. TC01–TC29 giữ `NOT RUN`.
+
+## 19/12/2026 · 04C-RESUME · TV1
+
+- Khôi phục checkpoint 04B `3d2afd6`. Profile `baseline` có ba tiến trình xác thực và gateway riêng. Chốt digest Node từ image hiện có, giữ hai mạng baseline riêng và chỉ mở các cổng HTTPS 8444–8446 trên loopback. Gateway baseline chỉ chuyển tiếp hai cookie của ứng dụng tương ứng. Dùng profile trình duyệt riêng vì cookie theo hostname và các hostname TLS được dùng chung với SSO.
+- Compose config và `nginx -t` đạt. Chỉ cập nhật bốn container baseline. Đối chiếu SHA-256 trên HTML, JS và CSS xác nhận các cổng baseline dùng cùng bundle với ba RP. Preflight xác nhận 10 container healthy, Discovery/JWKS qua TLS và đăng nhập thông thường qua cả ba RP. Truy vấn PostgreSQL chỉ đọc xác nhận TTL Access Token 180 giây, ba credential mật khẩu và hai đăng ký TOTP.
+- Keycloak chỉ được dừng và khởi động lại bằng container hiện có sau khi được phê duyệt. Giữ volume PostgreSQL, realm, TLS, tài khoản và topology ADR-012. TC01–TC29 giữ `NOT RUN`.
+- Hậu kiểm xác nhận 6/6 container chính và 4/4 baseline healthy, Discovery/JWKS và tuyến kiểm tra HTTPS đạt. Keycloak chỉ nối hai mạng identity nội bộ, gateway nối `edge` và `identity-gateway`, ba BFF chỉ nối `edge`. PostgreSQL vẫn dùng `hust-sso-lab_postgres-data`. TTL vẫn 180 giây, còn ba credential mật khẩu và một đăng ký TOTP cho từng tài khoản Teacher và Admin.
+
+## 19/12/2026 · 04C-COOKIE-FIX · TV1
+
+- Gateway SSO lọc cookie theo RP, giữ cookie logout và binding probe đúng state trên callback Student. Gateway baseline giữ cookie phiên và CSRF đăng nhập riêng. Cả hai bỏ tên cookie được phép bị lặp. Header Set-Cookie, tuyến Keycloak, cổng và profile Compose giữ nguyên.
+- Test Nginx cô lập tái hiện lỗi baseline cookie đến SSO trước sửa và đạt 20/20 sau sửa. Hai gateway đều đạt `nginx -t` trước khi reload. HTTPS, Discovery và JWKS đạt, 6/6 container chính và 4/4 baseline healthy. Hậu kiểm chỉ đọc xác nhận mạng ADR-012, volume PostgreSQL, ba credential mật khẩu và hai đăng ký TOTP. TC01–TC29 giữ `NOT RUN`.
