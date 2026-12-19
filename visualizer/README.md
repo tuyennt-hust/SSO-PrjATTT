@@ -17,8 +17,12 @@ npm --prefix visualizer run build
 | Phiên RP và metadata | Ba endpoint `GET /api/session/status`, kèm credentials. Dữ liệu lỗi hoặc sai schema được hiển thị là `unknown`. |
 | Lịch sử | Tối đa 24 chuyển đổi giữa các lần quan sát đã thực hiện, lưu trong bộ nhớ của tab. |
 | Kiến trúc và luồng | Sơ đồ và kịch bản mô phỏng, tách khỏi dữ liệu đang quan sát. |
-| Keycloak SSO và audit | Chờ 04B. Trạng thái phiên IdP chưa được xác định qua Visualizer ở mốc này. |
+| Keycloak SSO và audit | Probe do người dùng mở, kiểm tra khả năng tái sử dụng phiên IdP tại thời điểm trả kết quả. Nhật ký đọc từ Student BFF với phiên ADMIN. |
 
 Mỗi lượt đọc có hạn 4 giây. Lượt kế tiếp chờ 10 giây kể từ khi kết thúc lượt trước. Tab ẩn dừng polling và hủy lượt đang chạy, khi quay lại sẽ đọc mới. Metadata hiển thị theo quan sát của RP cùng thời điểm UTC+7. Endpoint quan sát của TV2 bỏ qua refresh và gia hạn idle nghiệp vụ.
 
-Khi phát triển bằng Vite localhost, origin dev nằm ngoài CORS allowlist. Dùng bản build qua gateway HTTPS để kiểm tra phiên thật. 04B cần tích hợp probe Student BFF với ràng buộc popup và kết quả được xác minh, cùng endpoint audit đã lọc và quyền đọc server-side.
+Khi phát triển bằng Vite localhost, origin dev nằm ngoài CORS allowlist. Dùng bản build qua gateway HTTPS để kiểm tra phiên thật. Popup xác minh origin Student, cửa sổ nguồn, correlation UUID và đúng bốn trường `type`, `result`, `observedAt`, `correlation`. Nếu không nhận được kết quả hợp lệ trong 15 giây, trạng thái là `unknown`.
+
+Audit chỉ tải sau khi người dùng chọn đọc. Khi mất phiên Student, nguồn từ chối quyền hoặc xác minh lại, giao diện xóa danh sách cũ. Audit trả `status` và tối đa 30 `events` đã lọc theo `source`, `eventType`, `app`, `occurredAt`, `outcome`. Phiên ADMIN cần access token còn hạn. Lượt đọc audit không refresh và không gia hạn idle nghiệp vụ.
+
+Theo ADR-012, gateway nối ba RP trên `edge` với Keycloak trên `identity-gateway`. OIDC và Back-Channel Logout đi qua gateway `:443`. Student BFF đọc sự kiện qua allowlist `:9443`. PostgreSQL chỉ dùng `identity-data` với Keycloak. [Kiến trúc](../docs/ARCHITECTURE.md)

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight, ArrowUpRight, BookOpen, CheckCircle2, Clock3, GraduationCap, HelpCircle, History,
-  KeyRound, LibraryBig, ListChecks, MinusCircle, Radar, RefreshCw,
+  LibraryBig, MinusCircle, Radar, RefreshCw,
 } from 'lucide-react';
 import { Architecture } from './Architecture';
 import { Simulation } from './Simulation';
+import { IdpObservation } from './IdpObservation';
 import { APPS, HISTORY_LIMIT, initialObservations, recordObservations, type Observation, type SessionState } from './observations';
 import { startPolling } from './polling';
 
@@ -154,11 +155,7 @@ export function App() {
             )}
           </section>
 
-          <section className="panel pending-panel" aria-labelledby="idp-title">
-            <h2 id="idp-title">Quan sát IdP</h2>
-            <div className="pending-row"><KeyRound aria-hidden="true" /><div><h3>Kiểm tra phiên SSO</h3><p>Chờ tích hợp 04B. Trạng thái Keycloak chưa xác định.</p></div></div>
-            <div className="pending-row"><ListChecks aria-hidden="true" /><div><h3>Nhật ký xác thực</h3><p>Chờ nguồn sự kiện và quyền đọc (04B).</p></div></div>
-          </section>
+          <IdpObservation student={snapshot.byApp['student-portal']} />
         </div>
         <footer>Dữ liệu và tài khoản giả lập trong HUST SSO Lab.</footer>
       </main>

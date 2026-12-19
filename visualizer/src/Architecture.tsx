@@ -25,15 +25,15 @@ export function Architecture() {
                 <div className="diagram-node" key={id}><Server aria-hidden="true" /><strong>{name}</strong></div>
               ))}
           </div>
-          <div className="diagram-link"><ArrowDownUp aria-hidden="true" /> RP ↔ IdP qua gateway · OIDC</div>
-          <div className="network-zone idp-zone">
-            <span className="zone-label">Miền định danh</span>
-            <div className="diagram-node"><KeyRound aria-hidden="true" /><strong>Keycloak</strong></div>
-          </div>
+        </div>
+        <div className="diagram-link"><ArrowDownUp aria-hidden="true" /> Qua gateway · OIDC, audit và Back-Channel Logout</div>
+        <div className="network-zone idp-zone">
+          <span className="zone-label">Mạng nội bộ identity-gateway</span>
+          <div className="diagram-node"><KeyRound aria-hidden="true" /><strong>Keycloak</strong></div>
         </div>
         <div className="diagram-link"><ArrowDown aria-hidden="true" /> JDBC nội bộ</div>
         <div className="network-zone database-zone">
-          <span className="zone-label">Mạng dữ liệu riêng</span>
+          <span className="zone-label">Mạng nội bộ identity-data</span>
           <div className="diagram-node"><Database aria-hidden="true" /><strong>PostgreSQL</strong></div>
         </div>
         <figcaption>Trình duyệt đọc trạng thái từng RP qua HTTPS. Token OIDC nằm tại BFF, trong ba kho phiên riêng.</figcaption>
