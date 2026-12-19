@@ -271,6 +271,24 @@
 - Standards và Spec đã kiểm đúng phạm vi 4 tệp TV1, 3 tệp TV2 và 15 tệp TV3. Cổng staged diff xác minh danh sách tệp và quét dấu hiệu bí mật. Hai lượt cập nhật main chỉ xung đột tại TASK_LOG.md và giữ nguyên nội dung từng mục.
 - Cài lại từ lockfile và đạt 13/13 test Visualizer. Dùng lại 31/31 test backend vì mã đã kiểm chứng giữ nguyên. Chrome qua HTTPS xác nhận login, SSO rồi local logout và SLO, cùng trạng thái unknown khi kết nối hoặc JSON lỗi. Probe và audit chờ 04B. MFA bằng OTP hợp lệ chưa xác minh và TC01–TC29 vẫn NOT RUN.
 
+## 19/12/2026 · 04B · TV1
+
+- Realm giữ bảy ngày sự kiện xác thực. Reader riêng chỉ ánh xạ `view-events` và dùng `kc-admin-api` theo Keycloak 26.8.2. Áp dụng lên realm hiện có qua CLI, giữ dữ liệu và credential hiện có. Keycloak trả 403 cho danh sách user/client. Listener 9443 đọc được sự kiện và từ chối các đường dẫn quản trị khác. Cổng công khai 443 trả 404 cho Admin REST.
+- Giới hạn còn lại: `view-events` cũng cho phép đọc admin events và cấu hình sự kiện khi gọi Keycloak trực tiếp. Đã ghi nhận dưới mục Audit trong `docs/DEPLOYMENT.md`.
+
+## 19/12/2026 · 04B-FIX · TV1
+
+- Kiểm chứng tài liệu chính thức Keycloak 26.8.2 (`RealmAdminResource.requireViewEvents()` và FGAP v2 chỉ hỗ trợ Users, Groups, Clients, Roles, Organizations) cùng phép kiểm runtime của `lab-audit-reader`: gọi trực tiếp `keycloak:8080` cho 200 với `events`, `admin-events`, `events/config` và tóm tắt realm, còn `users`/`clients`/ghi trả 403; qua Nginx `:9443` chỉ `GET /events` trả 200 và các route khác trả 404/403.
+- Theo phê duyệt ADR-012 của người dùng, tách `keycloak` khỏi mạng `edge` sang mạng nội bộ `identity-gateway` (`internal: true`) chỉ nối với `gateway` (cập nhật `KC_PROXY_TRUSTED_ADDRESSES` sang `172.31.254.10` và giữ alias các RP trên `gateway` cho Back-Channel Logout). Xác nhận từ mạng `edge` không thể phân giải/truy cập `keycloak:8080` (`EAI_AGAIN`), `reader-matrix.py` và `check-https.cjs` đạt.
+- Sửa CSS theme `hust-modern-keio` (`modern-keio-refined.css`): chuyển viền focus từ `<input>` bên trong lên `.pf-v5-c-form-control:has(:focus-visible)` màu navy (`#15283d`), giữ viền mặc định xám trung tính, viền đỏ (`#8f1d2c`) chỉ cho trạng thái lỗi thật, nối liền khối nhóm mật khẩu + nút hiện/ẩn và đồng bộ style `#otp`. Recreate `keycloak` để xóa gzip cache tĩnh; `check-login-theme.py --parent-jar` đạt, Impeccable trên trang đăng nhập trả 0 phát hiện. TC01–TC29 giữ `NOT RUN`.
+
+## 19/12/2026 · 04B-REVIEW · TV1
+
+- Đối chiếu Standards và Spec từ baseline 04B. Sửa listener audit trong `infrastructure/nginx/hosts.conf` để chỉ chuyển tiếp GET và cập nhật `docs/ARCHITECTURE.md`, `docs/ARCHITECTURE_DECISIONS.md`, `docs/DEPLOYMENT.md` theo ADR-012.
+- Từ Student BFF, kết nối TCP/HTTP trực tiếp tới cả hai IP Keycloak ở cổng 8080 đều hết thời gian chờ. Discovery qua gateway bằng TLS trả 200. Docker xác nhận Keycloak ngoài `edge`, trusted proxy khớp IP gateway trên `identity-gateway`, và 6/6 container healthy.
+- Phép hồi quy HEAD từ 404 trước sửa sang 403 sau sửa. `nginx -t` đạt, chỉ reload gateway. Reader có đúng role quản trị realm `view-events`, GET audit trả 200 với 30 sự kiện đúng loại, OPTIONS trả 403, các route Users, Clients, Admin Events, Events Config và audit qua cổng 443 trả 404. Role `view-events` vẫn có phạm vi đọc rộng hơn khi gọi trực tiếp IdP.
+- PostgreSQL giữ named volume hiện có. Truy vấn chỉ đọc đếm được credential mật khẩu của ba tài khoản thử, cùng một đăng ký TOTP cho Teacher và một cho Admin. Lượt review không chạy lại provisioning hay MFA thủ công. TC01–TC29 giữ `NOT RUN`.
+
 ## 19/12/2026 · 04B · TV2
 
 - Probe có state, nonce, PKCE S256 và ràng buộc cookie độc lập theo giao dịch, hạn 120 giây và chỉ dùng một lần. Audit Student BFF yêu cầu ADMIN trên đường dẫn đọc, kể cả HEAD. Đã giới hạn loại sự kiện ở cả truy vấn Keycloak lẫn bộ lọc response. BFF ghi log xác thực đã lọc.
