@@ -43,7 +43,27 @@
       }
     ]
   },
+  "clientScopeMappings": {
+    "realm-management": [
+      { "client": "lab-audit-reader", "roles": ["view-events"] }
+    ]
+  },
   "clients": [
+    {
+      "clientId": "lab-audit-reader",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${LAB_AUDIT_READER_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "defaultClientScopes": ["roles", "kc-admin-api"],
+      "optionalClientScopes": [],
+      "fullScopeAllowed": false
+    },
     {
       "clientId": "student-portal",
       "enabled": true,
@@ -158,6 +178,12 @@
     }
   ],
   "users": [
+    {
+      "username": "service-account-lab-audit-reader",
+      "enabled": true,
+      "serviceAccountClientId": "lab-audit-reader",
+      "clientRoles": {"realm-management": ["view-events"]}
+    },
     {
       "username": "lab-student",
       "email": "lab-student@example.test",

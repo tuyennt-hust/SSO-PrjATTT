@@ -6,7 +6,7 @@
   --hust-slate: #64748b;
   --hust-neutral: #f5f6f8;
   --hust-border: #d6dde6;
-  --hust-input-border: #8290a3;
+  --hust-input-border: #758396;
   --hust-brand-muted: #d0dae7;
   --hust-font: "Be Vietnam Pro", system-ui, "Segoe UI", sans-serif;
 }
@@ -145,28 +145,112 @@ body#keycloak-bg {
   overflow-wrap: anywhere;
 }
 
-#keycloak-bg .pf-v5-c-form-control:is(:not(.pf-m-plain)),
-#keycloak-bg .pf-v5-c-button.pf-m-control {
+#keycloak-bg .pf-v5-c-form-control:is(:not(.pf-m-plain)) {
+  align-items: center;
   min-height: 2.875rem;
+  color: var(--hust-navy);
+  background: var(--hust-neutral);
+  border: 1px solid var(--hust-input-border);
+  border-radius: .25rem;
+  --pf-v5-c-form-control--before--BorderWidth: 0;
+  --pf-v5-c-form-control--after--BorderWidth: 0;
+  transition: border-color 120ms ease;
+}
+
+#keycloak-bg .pf-v5-c-button.pf-m-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.875rem;
+  min-height: 2.875rem;
+  padding: 0 .875rem;
   color: var(--hust-navy);
   background: var(--hust-neutral);
   border: 1px solid var(--hust-input-border);
   border-radius: .25rem;
 }
 
+#keycloak-bg .pf-v5-c-button.pf-m-control:hover {
+  background: #e9edf2;
+}
+
+#keycloak-bg .pf-v5-c-button.pf-m-control::after,
 #keycloak-bg .pf-v5-c-form-control::before,
 #keycloak-bg .pf-v5-c-form-control::after {
   border: 0;
 }
 
-#keycloak-bg .pf-v5-c-form-control.pf-m-error {
-  border-color: var(--hust-burgundy);
+#keycloak-bg .pf-v5-c-form-control.pf-m-readonly {
+  background: #eef1f5;
 }
 
 #keycloak-bg .pf-v5-c-form-control :is(input, select, textarea),
 #keycloak-bg .pf-v5-c-button {
   font-family: var(--hust-font);
   font-size: 1rem;
+}
+
+#keycloak-bg .pf-v5-c-form-control :is(input, textarea) {
+  padding: .5rem .75rem;
+  min-height: calc(2.875rem - 2px);
+  color: var(--hust-navy);
+  box-shadow: none;
+}
+
+#keycloak-bg #otp {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .08em;
+}
+
+#keycloak-bg .pf-v5-c-form-control :is(input, select, textarea):focus,
+#keycloak-bg .pf-v5-c-form-control :is(input, select, textarea):focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+
+#keycloak-bg .pf-v5-c-form-control:is(:not(.pf-m-plain)):has(:focus-visible) {
+  position: relative;
+  z-index: 2;
+  border-color: var(--hust-navy);
+  outline: 2px solid var(--hust-navy);
+  outline-offset: 2px;
+}
+
+#keycloak-bg .pf-v5-c-form-control.pf-m-error:is(:not(.pf-m-plain)),
+#keycloak-bg .pf-v5-c-form-control:has([aria-invalid="true"]):is(:not(.pf-m-plain)) {
+  border-color: var(--hust-burgundy);
+}
+
+#keycloak-bg .pf-v5-c-form-control.pf-m-error:is(:not(.pf-m-plain)):has(:focus-visible),
+#keycloak-bg .pf-v5-c-form-control:has([aria-invalid="true"]):is(:not(.pf-m-plain)):has(:focus-visible) {
+  border-color: var(--hust-burgundy);
+  outline: 2px solid var(--hust-navy);
+  outline-offset: 2px;
+}
+
+#keycloak-bg .pf-v5-c-input-group {
+  align-items: stretch;
+  gap: 0;
+}
+
+#keycloak-bg .pf-v5-c-input-group > .pf-v5-c-input-group__item {
+  display: flex;
+}
+
+#keycloak-bg .pf-v5-c-input-group > .pf-v5-c-input-group__item:first-child:not(:last-child) .pf-v5-c-form-control {
+  width: 100%;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+#keycloak-bg .pf-v5-c-input-group > .pf-v5-c-input-group__item:last-child:not(:first-child) .pf-v5-c-button.pf-m-control {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-left: 0;
+}
+
+#keycloak-bg .pf-v5-c-helper-text__item-text.pf-m-error {
+  color: var(--hust-burgundy);
 }
 
 #keycloak-bg .pf-v5-c-button.pf-m-primary {
@@ -181,9 +265,11 @@ body#keycloak-bg {
   background: #741827;
 }
 
-#keycloak-bg :is(a, button, input, select, textarea):focus-visible {
-  outline: 3px solid var(--hust-burgundy);
-  outline-offset: 3px;
+#keycloak-bg :is(a, button, .pf-v5-c-check__input):focus-visible {
+  position: relative;
+  z-index: 2;
+  outline: 2px solid var(--hust-navy);
+  outline-offset: 2px;
 }
 
 #keycloak-bg a {
