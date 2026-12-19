@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -167,6 +168,9 @@ class StudentPortalSecurityTests {
     mockMvc
         .perform(get("/api/visualizer/events").with(fixture.authenticated("lab-student", "STUDENT")))
         .andExpect(status().isForbidden());
+    mockMvc.perform(head("/api/visualizer/events").with(fixture.authenticated("lab-student", "STUDENT")))
+        .andExpect(status().isForbidden())
+        .andExpect(header().string("Cache-Control", "no-store"));
 
     mockMvc
         .perform(get("/api/account").with(fixture.authenticated("lab-teacher", "TEACHER")))
@@ -178,9 +182,52 @@ class StudentPortalSecurityTests {
         .andExpect(status().isForbidden());
 
     mockMvc
-        .perform(get("/api/visualizer/events").with(fixture.authenticated("lab-app-admin", "ADMIN")))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.source").value("student-portal"));
+        .perform(get("/api/visualizer/events").header("Origin", "https://visualizer.hust-sso.test")
+            .with(fixture.authenticated("lab-app-admin", "ADMIN")))
+        .andExpect(status().isServiceUnavailable())
+        .andExpect(header().string("Access-Control-Allow-Origin", "https://visualizer.hust-sso.test"))
+        .andExpect(header().string("Cache-Control", "no-store"))
+        .andExpect(jsonPath("$.status").value("unavailable"));
+    mockMvc.perform(get("/api/visualizer/events").header("Origin", "https://foreign.hust-sso.test")
+            .with(fixture.authenticated("lab-app-admin", "ADMIN")))
+        .andExpect(status().isForbidden())
+        .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
+    mockMvc.perform(get("/api/visualizer/events")).andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void probeDoesNotCreateBusinessSessionAndFailsClosedOnUnboundCallback() throws Exception {
+    mockMvc.perform(get("/visualizer/probe/start")
+            .param("correlation", "00000000-0000-4000-8000-000000000000"))
+        .andExpect(status().isSeeOther())
+        .andExpect(header().string("Location", containsString("prompt=none")))
+        .andExpect(result -> assertNull(result.getRequest().getSession(false)));
+    mockMvc.perform(get("/visualizer/probe/callback").param("state", "unbound"))
+        .andExpect(status().isBadRequest())
+        .andExpect(result -> assertNull(result.getRequest().getSession(false)));
+  }
+
+  @Test
+  void parallelProbeStartsHaveIndependentBrowserBindings() throws Exception {
+    var first = mockMvc.perform(get("/visualizer/probe/start")
+            .param("correlation", "00000000-0000-4000-8000-000000000001"))
+        .andExpect(status().isSeeOther()).andReturn().getResponse();
+    var second = mockMvc.perform(get("/visualizer/probe/start")
+            .param("correlation", "00000000-0000-4000-8000-000000000002"))
+        .andExpect(status().isSeeOther()).andReturn().getResponse();
+    for (var response : java.util.List.of(second, first)) {
+      var cookie = java.net.HttpCookie.parse(response.getHeader("Set-Cookie")).getFirst();
+      String state = org.springframework.web.util.UriComponentsBuilder.fromUriString(response.getHeader("Location"))
+          .build().getQueryParams().getFirst("state");
+      var binding = new jakarta.servlet.http.Cookie(cookie.getName(), cookie.getValue());
+      mockMvc.perform(get("/visualizer/probe/callback").param("state", state)
+              .param("error", "login_required").cookie(binding))
+          .andExpect(status().isOk())
+          .andExpect(header().string("Set-Cookie", containsString(cookie.getName() + "=;")))
+          .andExpect(result -> assertNull(result.getRequest().getSession(false)));
+      mockMvc.perform(get("/visualizer/probe/callback").param("state", state).cookie(binding))
+          .andExpect(status().isBadRequest());
+    }
   }
 
   @Test

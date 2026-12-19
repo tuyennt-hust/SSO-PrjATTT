@@ -23,13 +23,14 @@ $env:Path = "$dockerBin;$env:Path"
 docker --context desktop-linux version
 docker --context desktop-linux compose version
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\infrastructure\setup-local.ps1
+python identity-provider/configure-audit.py --prepare
 docker --context desktop-linux compose config --quiet
 docker --context desktop-linux compose up -d --wait --wait-timeout 180
 docker --context desktop-linux compose ps
 ```
 
 - Script sinh giá trị ngẫu nhiên riêng cho DB, bootstrap admin, ba confidential client và ba tài khoản giả lập. Lần đầu, chạy setup bằng PowerShell Windows trên NTFS, với tài khoản vận hành Docker Desktop. Thư mục TLS được tạo với ACL bảo vệ từ đầu, chỉ cấp quyền cho tài khoản đó và `SYSTEM`. Setup kiểm tra owner, ACL, chuỗi chứng chỉ và cả năm hostname khi chạy lại. Bộ TLS dở hoặc có ACL rộng sẽ làm setup dừng. `.env` và `secrets/` là dữ liệu cục bộ đã được Git ignore.
-- PostgreSQL dùng volume của project và chỉ kết nối mạng `identity-data`. Nginx publish duy nhất `127.0.0.1:443`. Keycloak tin địa chỉ IP của gateway trên `edge` và dùng local cache cho một instance. Nếu subnet mẫu trùng mạng Docker hiện có, đặt `LAB_EDGE_SUBNET` và `LAB_GATEWAY_IP` tương ứng trong `.env`. Giữ nguyên hostname và issuer.
+- PostgreSQL dùng volume của project và chỉ kết nối mạng `identity-data`. Nginx publish duy nhất `127.0.0.1:443`. Keycloak tin địa chỉ IP của gateway trên `identity-gateway` (`LAB_IDP_GATEWAY_IP`) và dùng local cache cho một instance. Nếu subnet mẫu trùng mạng Docker hiện có, đặt cặp `LAB_EDGE_SUBNET` / `LAB_GATEWAY_IP` hoặc `LAB_IDP_SUBNET` / `LAB_IDP_GATEWAY_IP` tương ứng trong `.env`. Giữ nguyên hostname và issuer.
 - Keycloak import `identity-provider/realm/hust-sso-lab-realm.json` lúc khởi động lần đầu. Khi realm đã có trong volume, startup bỏ qua import để bảo toàn dữ liệu. Đổi tệp JSON hoặc .env sau bootstrap cần xử lý riêng với realm đang tồn tại. `docker compose down` giữ volume. Dùng một project thử nghiệm hoặc làm backup trước khi xem xét reset dữ liệu. [Quy tắc import Keycloak](https://www.keycloak.org/server/importExport).
 - Cổng 443 chỉ proxy realm lab và tài nguyên tĩnh Keycloak ở origin IdP. Phiên bản 02A dùng CLI quản trị trong container. Listener HTTPS 9443 chỉ nội bộ, dành cho đường dẫn audit. Service account audit quyền tối thiểu và kết nối Student BFF được kiểm chứng ở mốc audit. Gateway định tuyến ba RP và phục vụ bundle tĩnh ở hostname Visualizer.
 - PostgreSQL và Keycloak dùng credential cục bộ từ biến được truyền vào tiến trình container. Thành viên có quyền điều khiển Docker có thể đọc cấu hình container. Dùng `compose config --quiet` để kiểm cấu hình và tránh in nội dung đã nội suy.
@@ -57,6 +58,16 @@ docker compose up -d --no-deps --wait gateway
 ```
 
 Khi tạo lại gateway ở cấu hình tách worktree, đặt lại biến mount trong shell đang chạy Compose. Checkout đã tích hợp dùng mount mặc định và cùng lệnh Compose. CSP của Visualizer chỉ cho phép kết nối tới ba origin RP. CORS credentials trên endpoint trạng thái vẫn do từng BFF quản lý.
+
+### Audit xác thực (04B)
+
+`python identity-provider/configure-audit.py --prepare` bổ sung duy nhất credential riêng của reader vào `.env` cục bộ đã được setup bảo vệ. Chạy bước này trước khi dựng realm mới. Realm duy trì sự kiện xác thực trong bảy ngày. Client `lab-audit-reader` chỉ bật service account, tắt Full Scope Allowed và chỉ ánh xạ `realm-management/view-events`. Keycloak 26.8.2 yêu cầu scope `kc-admin-api` để cấp audience đúng cho Admin REST. [Hướng dẫn Keycloak 26.8.2](https://www.keycloak.org/docs/26.8.2/upgrading/#admin-rest-api-now-enforces-an-audience-check)
+
+Với realm đang có, chạy `python identity-provider/configure-audit.py --apply`. Lệnh dùng Keycloak CLI trong container để cập nhật cấu hình sự kiện và áp dụng ánh xạ cho reader riêng. Phép kiểm xác nhận HTTP 403 khi reader đọc danh sách user hoặc client. Credential và payload sự kiện không xuất ra terminal. Lệnh sử dụng realm và volume đang chạy, giữ lại secret của reader đã tồn tại. Nếu reader từng được chỉnh sửa thủ công, kiểm tra lại các flow và role đã cấp trước khi đưa vào sử dụng. Script thêm ánh xạ cần thiết và giữ các ánh xạ đã có.
+
+Student BFF đọc sự kiện qua `https://idp.hust-sso.test:9443/admin/realms/hust-sso-lab/events`. Gateway giữ listener này trên mạng edge và giới hạn ở đường dẫn đọc sự kiện xác thực. Cổng host 443 không công khai Admin REST. Truyền secret riêng cho Student qua env file cục bộ khi chạy cấu hình Compose TV2.
+
+Vai trò tích hợp `view-events` cũng cho phép đọc admin events, cấu hình sự kiện và tóm tắt realm khi gọi Keycloak trực tiếp, vì Keycloak 26.8.2 kiểm tra chung qua `requireViewEvents()` và FGAP v2 chưa hỗ trợ tài nguyên Events. ADR-012 cô lập `keycloak` trên mạng nội bộ `identity-gateway` nối với `gateway`. BFF trên `edge` dùng gateway `:443` cho OIDC và listener `:9443` cho audit. Listener audit chỉ cho phép `GET /admin/realms/hust-sso-lab/events`. Quyền ghi cấu hình hoặc xóa sự kiện yêu cầu `manage-events` không được cấp. [Mã nguồn kiểm tra quyền trong Keycloak 26.8.2](https://github.com/keycloak/keycloak/blob/26.8.2/services/src/main/java/org/keycloak/services/resources/admin/RealmAdminResource.java#L768-L1034)
 
 ### DNS và trust của Windows
 

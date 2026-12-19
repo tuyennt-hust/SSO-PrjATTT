@@ -150,6 +150,22 @@ public class LabSecurityConfiguration {
   }
 
   @Bean
+  @org.springframework.core.annotation.Order(1)
+  @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+      name = "lab.bff.registration-id", havingValue = "student-portal")
+  public SecurityFilterChain labProbeFilterChain(HttpSecurity http) throws Exception {
+    return http.securityMatcher("/visualizer/probe/**")
+        .securityContext(context -> context.disable())
+        .requestCache(cache -> cache.disable())
+        .sessionManagement(session -> session.sessionCreationPolicy(
+            org.springframework.security.config.http.SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers(HttpMethod.GET, "/visualizer/probe/start", "/visualizer/probe/callback")
+            .permitAll().anyRequest().denyAll())
+        .build();
+  }
+
+  @Bean
   public SecurityFilterChain labSecurityFilterChain(
       HttpSecurity http,
       LabBffProperties properties,
@@ -164,12 +180,13 @@ public class LabSecurityConfiguration {
       throws Exception {
 
     var statusRead = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/api/session/status");
+    var auditRead = PathPatternRequestMatcher.withDefaults().matcher("/api/visualizer/events");
     CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler() {
       @Override
       public void handle(HttpServletRequest request, HttpServletResponse response,
           Supplier<CsrfToken> deferredToken) {
         // Publishing an eager CSRF token here would create or change the observed servlet session.
-        if (!statusRead.matches(request)) {
+        if (!statusRead.matches(request) && !auditRead.matches(request)) {
           super.handle(request, response, deferredToken);
         }
       }
@@ -210,6 +227,7 @@ public class LabSecurityConfiguration {
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/logout/local", "/logout/sso")
                     .authenticated()
+                    .requestMatchers("/api/visualizer/events").hasRole("ADMIN")
                     .requestMatchers("/api/**")
                     .authenticated()
                     .anyRequest()
@@ -253,6 +271,8 @@ public class LabSecurityConfiguration {
       RestClient idpRestClient = buildIdpRestClient(properties, sslBundlesProvider);
       OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> tokenResponseClient =
           buildTokenResponseClient(idpRestClient);
+      var loginFailure =
+          new org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler("/login?error");
 
       http.oauth2Login(
           oauth ->
@@ -264,7 +284,11 @@ public class LabSecurityConfiguration {
                   .tokenEndpoint(token -> token.accessTokenResponseClient(tokenResponseClient))
                   .userInfoEndpoint(
                       userInfo -> userInfo.oidcUserService(oidcUsers))
-                  .successHandler(labOidcSuccessHandler(properties, sessionStore)));
+                  .successHandler(labOidcSuccessHandler(properties, sessionStore))
+                  .failureHandler((request, response, failure) -> {
+                    LabAuthEvents.record(properties, LabAuthEvents.Type.LOGIN_ERROR);
+                    loginFailure.onAuthenticationFailure(request, response, failure);
+                  }));
     }
 
     return http.build();
@@ -301,7 +325,7 @@ public class LabSecurityConfiguration {
     };
   }
 
-  private static OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest>
+  static OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest>
       buildTokenResponseClient(RestClient restClient) {
     RestClientAuthorizationCodeTokenResponseClient client =
         new RestClientAuthorizationCodeTokenResponseClient();
@@ -422,6 +446,7 @@ public class LabSecurityConfiguration {
         response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
         return;
       }
+      LabAuthEvents.record(properties, LabAuthEvents.Type.LOGIN);
       response.sendRedirect(returnTo);
     };
   }
@@ -453,6 +478,9 @@ public class LabSecurityConfiguration {
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/api/session/status", statusConfig);
+    if ("student-portal".equals(properties.getRegistrationId())) {
+      source.registerCorsConfiguration("/api/visualizer/events", statusConfig);
+    }
     return source;
   }
 

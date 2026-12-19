@@ -1,6 +1,6 @@
 # Quyết định kiến trúc (ADR)
 
-Các ADR dưới đây là thiết kế Phase 0. Trạng thái `Đề xuất` áp dụng cho phương án kỹ thuật cụ thể đến khi kiểm chứng tại lab. Các công nghệ và yêu cầu trong đề bài là ràng buộc dự án.
+ADR-001 đến ADR-011 ghi thiết kế Phase 0. Trạng thái `Đề xuất` áp dụng cho phương án kỹ thuật cụ thể đến khi kiểm chứng tại lab. ADR-012 đã được phê duyệt cho 04B. Các công nghệ và yêu cầu trong đề bài là ràng buộc dự án.
 
 | ADR | Vấn đề và quyết định | Lý do và hệ quả | Kiểm chứng |
 | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ Các ADR dưới đây là thiết kế Phase 0. Trạng thái `Đề xuất` á
 | ADR-009 | Visualizer chỉ đọc dữ liệu theo allowlist, đo phiên SSO bằng probe chủ động | CORS giới hạn tới origin Visualizer, admin gate cho audit, lọc ngay ở server, phân biệt nguồn trực tiếp và mô phỏng. Probe có thể ảnh hưởng IdP idle, cần lưu thời điểm đo và loại khỏi thực nghiệm. | TC23, TC24, TC28 |
 | ADR-010 | Gateway HTTPS loopback, các hostname `.test` và alias Compose | Cùng issuer giữa host và container, cookie host-only, không publish database. Dùng CA riêng cho lab và bộ chứng thư do người dùng quản lý. | TC10, TC19, TC27 |
 | ADR-011 | Baseline chạy độc lập, cùng fixture, UI và giao thức đo | Phân biệt chênh lệch tương tác do SSO với ảnh hưởng môi trường và độ trễ từ triển khai cụ thể. | TC29 |
+| ADR-012 | Cô lập Keycloak sang mạng nội bộ `identity-gateway` cùng `gateway` thay vì đặt chung `edge` với các RP (04B-FIX) | Keycloak 26.8.2 không tách quyền `realm-management:view-events` khỏi `admin-events` và `events/config` (FGAP v2 không hỗ trợ tài nguyên Events). Việc tách `keycloak` khỏi `edge` buộc mọi kết nối tới IdP (OIDC `:443`, Back-Channel Logout và Audit `:9443`) phải đi qua `gateway`, biến allowlist `GET /admin/realms/hust-sso-lab/events` tại Nginx `:9443` thành rào chắn bắt buộc ở tầng mạng. Rủi ro dư còn lại: nếu `gateway` hoặc chính `keycloak` bị xâm nhập trực tiếp vẫn có thể gọi `admin-events` với token `lab-audit-reader`. | Runtime reader matrix, 04B-FIX |
 
 Các quyết định về module, origin, proxy và probe bổ sung chi tiết triển khai trong cây thư mục được yêu cầu. `.gitkeep` rỗng giúp bảo toàn các thư mục chưa có nội dung khi đưa vào Git.
 

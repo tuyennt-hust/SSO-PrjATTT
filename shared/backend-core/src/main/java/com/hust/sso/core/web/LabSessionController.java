@@ -2,6 +2,7 @@ package com.hust.sso.core.web;
 
 import com.hust.sso.core.config.LabBffProperties;
 import com.hust.sso.core.security.LabBackChannelLogoutService;
+import com.hust.sso.core.security.LabAuthEvents;
 import com.hust.sso.core.security.LabBackChannelLogoutService.InvalidLogoutTokenException;
 import com.hust.sso.core.security.LabRoleMapper;
 import com.hust.sso.core.security.LabSecurityConfiguration;
@@ -177,6 +178,7 @@ public class LabSessionController {
           .body(Map.of("error", "invalid_origin", "message", "Origin không khớp với RP."));
     }
     invalidateLocalSession(request, response);
+    LabAuthEvents.record(properties, LabAuthEvents.Type.LOCAL_LOGOUT);
     return ResponseEntity.status(HttpStatus.SEE_OTHER)
         .location(URI.create("/"))
         .header(HttpHeaders.CACHE_CONTROL, "no-store")
@@ -222,10 +224,12 @@ public class LabSessionController {
     response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
     if (state == null || !state.equals(browserState)
         || !sessionStore.consumeLogoutState(state, Instant.now())) {
+      LabAuthEvents.record(properties, LabAuthEvents.Type.SLO_ERROR);
       response.sendError(HttpStatus.BAD_REQUEST.value(), "Invalid or expired logout state.");
       return;
     }
     response.addHeader(HttpHeaders.SET_COOKIE, logoutCookie("", Duration.ZERO).toString());
+    LabAuthEvents.record(properties, LabAuthEvents.Type.SLO);
     response.sendRedirect("/?loggedOut=sso");
   }
 
@@ -235,10 +239,12 @@ public class LabSessionController {
       @RequestParam(name = "logout_token", required = false) String logoutToken) {
     try {
       int invalidated = backChannelLogoutService.processLogoutToken(registrationId, logoutToken);
+      LabAuthEvents.record(properties, LabAuthEvents.Type.BACK_CHANNEL_LOGOUT);
       return ResponseEntity.ok()
           .header(HttpHeaders.CACHE_CONTROL, "no-store")
           .body(Map.of("status", "accepted", "invalidated", invalidated));
     } catch (InvalidLogoutTokenException ex) {
+      LabAuthEvents.record(properties, LabAuthEvents.Type.BACK_CHANNEL_LOGOUT_ERROR);
       return ResponseEntity.badRequest()
           .header(HttpHeaders.CACHE_CONTROL, "no-store")
           .body(Map.of("error", ex.getErrorCode(), "message", ex.getMessage()));
