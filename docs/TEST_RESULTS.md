@@ -12,3 +12,35 @@ Khi thực thi, dùng `PASS`, `FAIL` hoặc `BLOCKED` và ghi mốc, lý do và 
 ## Phần thực nghiệm
 
 Sau khi chạy, bổ sung liên kết bảng dữ liệu đã lọc trong `experiments/results/`, cấu hình kiểm soát, số mẫu, thống kê và biểu đồ. Ghi hạn chế và điều kiện loại mẫu. Dữ liệu chưa lọc nằm ở vùng cục bộ riêng theo [chính sách](../SECURITY.md).
+
+## 05A-1 · Nghiệm thu chức năng và phiên
+
+Mọi dòng dưới đây cùng run ID **05A1-20261219T070759Z**, ngày 19/12/2026 UTC, cấu hình **B1** tại commit `73f41d6`. [Minh chứng B1 theo mã TC và thời điểm](../tests/functional/05A1-20261219T070759Z.md) gồm image, trình duyệt, cấu hình, kết quả và giới hạn. Tiêu chí đầy đủ theo [TEST_PLAN](TEST_PLAN.md). API được quan sát qua Chrome CDP cùng origin. Chưa đối chiếu bằng Postman. Thứ tự RP là Student, E-Learning, Library.
+
+| TC | UTC | Mong đợi | Quan sát B1 | Trạng thái | Rủi ro / tham chiếu |
+| --- | --- | --- | --- | --- | --- |
+| TC01 | 07:08:02.611 | Một mật khẩu, OIDC hợp lệ, cookie và hồ sơ đúng | IdP đổi code, BFF LOGIN, cookie Student và profile 200 khớp fixture khi đối chiếu | PASS | SEC-01/02 |
+| TC02 | 07:08:04.433 | E-Learning SSO và phiên riêng | CODE_TO_TOKEN, cookie riêng, courses 200, không nhập lại | PASS | SEC-04 |
+| TC03 | 07:08:05.890 | Library SSO, audience và cookie riêng | LOGIN thành công qua kiểm tra audience của BFF, cookie Library và books 200 | PASS | SEC-04, audience gián tiếp |
+| TC04 | 07:13:07.766 | Từ chối mật khẩu sai, log và giới hạn theo policy | Có lỗi UI, LOGIN_ERROR và 401. Ngưỡng 5 đã đọc cấu hình, hoãn thử ngưỡng | BLOCKED | TM-02, TV1 |
+| TC05 | 07:07:59.648 | API riêng trả 401 và UI công khai có login | Ba API 401, có lựa chọn login, không thấy dữ liệu riêng trong các dấu hiệu đã kiểm | PASS | SEC-06/09 |
+| TC09 | 07:08:04–07:13:02 | Phân quyền teacher và tài nguyên theo role | Student 403, Teacher 200 với giảng dạy và 403 với tài liệu Admin, Admin 200 cả hai | PASS | TM-09 |
+| TC12 | 07:08:07.372 | SLO E-Learning, callback hợp lệ và login mới cần xác thực | IdP LOGOUT, ba BACK_CHANNEL_LOGOUT success, ba API 401, hiện form mật khẩu | PASS | TM-05, mốc từng RP ở B1 |
+| TC13 | 07:08:03.251 | Profile riêng tư yêu cầu login | E-Learning hiện form Keycloak khi profile thường đã đăng nhập | PASS | SEC-04 |
+| TC15 | 07:08:02.815 | Kho phiên riêng, từ chối phiên RP khác | 200/401/401 trước SSO, ba LOGIN và cookie riêng sau SSO. Chưa kiểm trực tiếp từ chối phiên chéo tại kho | BLOCKED | TM-09, TV2/TV3 |
+| TC16 | 07:08:06.304 | Logout Student cục bộ, SSO vào lại | 401/200/200 rồi 200/200/200, không nhập lại mật khẩu | PASS | FR-06/13 |
+| TC22 | 07:08:02–07:13:02 | Nghiệp vụ và tìm kiếm theo ma trận fixture | Đúng tài khoản, hồ sơ/điểm/lịch, học liệu, khu giảng viên, danh mục, tìm kiếm 1/0 và quyền tài nguyên | PASS | FR-02/03/04/08, B1 |
+| TC23 | 07:08:01–07:08:08 | Quan sát 1/2/3 phiên, probe, popup và nhãn mô phỏng | Đúng ba bước, probe có thời điểm, sau SLO cần login, popup bị chặn hiện unknown. Profile sạch không tạo cookie Student | PASS | FR-10/11, kiểm lại 07:27:51 |
+
+TC06–TC08, TC10–TC11, TC14, TC17–TC21 và TC24–TC29 giữ **NOT RUN**. TC14 dành cho đợt resilience riêng.
+
+## 05A-1 · Đối chiếu bổ sung
+
+[05A1-FOLLOWUP-20261219T073202Z](../tests/functional/05A1-FOLLOWUP-20261219T073202Z.md) trên build B1 ngày 19/12/2026. Giữ nguyên kết quả từng lần chạy ở trên.
+
+| TC | Kết quả cập nhật | Trạng thái hiện tại |
+| --- | --- | --- |
+| TC15 | B1 xác nhận phiên riêng. Đến 07:32:02 UTC, fixture kho phiên chấp nhận 3/3 phiên sở hữu và từ chối 6/6 cặp chéo ở cả hai thao tác. | PASS |
+| TC04 | Đã đối chiếu chính sách realm và bằng chứng lỗi B1. Thiếu kiểm chứng ngưỡng trên fixture riêng được phê duyệt. | BLOCKED |
+
+Tổng hiện tại **11 PASS, 0 FAIL, 1 BLOCKED, 17 NOT RUN**. TC03 giữ PASS với bằng chứng gián tiếp về audience. TC08 và lượt chạy Postman chưa thực hiện.
