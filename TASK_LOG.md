@@ -270,3 +270,12 @@
 
 - Standards và Spec đã kiểm đúng phạm vi 4 tệp TV1, 3 tệp TV2 và 15 tệp TV3. Cổng staged diff xác minh danh sách tệp và quét dấu hiệu bí mật. Hai lượt cập nhật main chỉ xung đột tại TASK_LOG.md và giữ nguyên nội dung từng mục.
 - Cài lại từ lockfile và đạt 13/13 test Visualizer. Dùng lại 31/31 test backend vì mã đã kiểm chứng giữ nguyên. Chrome qua HTTPS xác nhận login, SSO rồi local logout và SLO, cùng trạng thái unknown khi kết nối hoặc JSON lỗi. Probe và audit chờ 04B. MFA bằng OTP hợp lệ chưa xác minh và TC01–TC29 vẫn NOT RUN.
+
+## 19/12/2026 · 04B · TV2
+
+- Probe có state, nonce, PKCE S256 và ràng buộc cookie độc lập theo giao dịch, hạn 120 giây và chỉ dùng một lần. Audit Student BFF yêu cầu ADMIN trên đường dẫn đọc, kể cả HEAD. Đã giới hạn loại sự kiện ở cả truy vấn Keycloak lẫn bộ lọc response. BFF ghi log xác thực đã lọc.
+- Maven 35/35 sau khi bổ sung regression cho HEAD, CORS, `no-store`, probe đồng thời và replay. MockMvc xác nhận phiên ADMIN nhận trạng thái nguồn không khả dụng khi thiếu cấu hình. MFA bằng OTP hợp lệ và audit ADMIN đầu cuối vẫn cần kiểm chứng. TC01–TC29 vẫn `NOT RUN`.
+
+## 19/12/2026 · 04B-REVIEW · TV2
+
+- Rà soát Standards và Spec đối với giao dịch probe, xác minh OIDC, cổng quyền ADMIN và projection audit. Dùng lại log Maven 35/35. Chrome từ origin Visualizer xác nhận audit ẩn danh trả 401 và `Cache-Control: no-store`. Đối chiếu minh chứng 04B-FIX cho Teacher/Student bị từ chối và Admin đọc được audit sau MFA. TC01–TC29 giữ `NOT RUN`.
