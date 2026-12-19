@@ -8,6 +8,7 @@ services:
     image: hust-sso-lab/student-portal-bff:0.1.0
     environment:
       LAB_STUDENT_CLIENT_SECRET: ${LAB_STUDENT_CLIENT_SECRET:?Missing LAB_STUDENT_CLIENT_SECRET}
+      LAB_AUDIT_READER_SECRET: ${LAB_AUDIT_READER_SECRET:-}
     volumes:
       - ${LAB_CA_CERT_PATH:-../../HUST-SSO-LAB/secrets/tls/lab-ca.crt}:/run/certs/lab-ca.crt:ro
     extra_hosts:

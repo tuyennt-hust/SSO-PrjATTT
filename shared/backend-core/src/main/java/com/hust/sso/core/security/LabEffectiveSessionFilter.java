@@ -69,6 +69,7 @@ final class LabEffectiveSessionFilter extends OncePerRequestFilter {
       throws IOException, ServletException {
     String path = request.getRequestURI().substring(request.getContextPath().length());
     boolean observation = path.equals("/api/session") || path.equals("/api/session/status");
+    boolean auditRead = path.equals("/api/visualizer/events");
     response.setHeader("Cache-Control", "no-store");
     HttpSession session = request.getSession(false);
     var authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -79,7 +80,7 @@ final class LabEffectiveSessionFilter extends OncePerRequestFilter {
     }
     String id = session.getId();
     if (sessions.peekValid(id, Instant.now()).isEmpty()) {
-      if (!observation) {
+      if (!observation && !auditRead) {
         sessions.remove(id);
       }
       denyOrObserve(request, response, chain, observation);
@@ -107,7 +108,7 @@ final class LabEffectiveSessionFilter extends OncePerRequestFilter {
               }
               refreshDue = !Instant.now().isBefore(token.getExpiresAt());
             }
-            if (!refreshDue || client.getRefreshToken() != null) {
+            if (!refreshDue || (!auditRead && client.getRefreshToken() != null)) {
               var saved = contexts.loadDeferredContext(request).get().getAuthentication();
               OidcUser currentUser = saved != null && saved.getPrincipal() instanceof OidcUser current
                   && user.getSubject().equals(current.getSubject()) ? current : user;
@@ -140,7 +141,9 @@ final class LabEffectiveSessionFilter extends OncePerRequestFilter {
                     properties.getRegistrationId())) {
                   // Admission snapshots verified roles while invalidation and refresh commits are excluded.
                   // Requests admitted here proceed independently of a subsequent logout.
-                  if (sessions.touchBusinessActivity(id, Instant.now()).isPresent()) {
+                  var admitted = auditRead ? sessions.peekValid(id, Instant.now())
+                      : sessions.touchBusinessActivity(id, Instant.now());
+                  if (admitted.isPresent()) {
                     var roles = new LinkedHashSet<String>();
                     LabRoleMapper.collectFromClaimMap(token.getClaims(), roles);
                     var authorities = roles.stream()
@@ -186,7 +189,7 @@ final class LabEffectiveSessionFilter extends OncePerRequestFilter {
       }
     }
     if (!valid) {
-      sessions.remove(id);
+      if (!auditRead) sessions.remove(id);
       denyOrObserve(request, response, chain, false);
       return;
     }

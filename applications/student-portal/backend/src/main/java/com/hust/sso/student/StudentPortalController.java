@@ -12,7 +12,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -140,30 +139,6 @@ public class StudentPortalController {
     body.put("roles", roles);
     body.put("appOrigin", properties.getOrigin());
     return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(body);
-  }
-
-  @GetMapping("/api/visualizer/events")
-  @PreAuthorize("hasRole('ADMIN')")
-  public ResponseEntity<Map<String, Object>> getVisualizerEvents() {
-    Map<String, Object> body = new LinkedHashMap<>();
-    body.put("source", "student-portal");
-    body.put("events", List.of());
-    body.put("observedAt", Instant.now().toString());
-    return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(body);
-  }
-
-  @GetMapping("/visualizer/probe/start")
-  public ResponseEntity<Map<String, Object>> probeStart() {
-    return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED)
-        .header(HttpHeaders.CACHE_CONTROL, "no-store")
-        .body(Map.of("status", "unknown", "message", "Probe OIDC tích hợp ở mốc TV3/IdP."));
-  }
-
-  @GetMapping("/visualizer/probe/callback")
-  public ResponseEntity<Map<String, Object>> probeCallback() {
-    return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED)
-        .header(HttpHeaders.CACHE_CONTROL, "no-store")
-        .body(Map.of("status", "unknown"));
   }
 
   private void touchActivity(HttpServletRequest request) {

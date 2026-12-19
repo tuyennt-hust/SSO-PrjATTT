@@ -288,3 +288,12 @@
 - Từ Student BFF, kết nối TCP/HTTP trực tiếp tới cả hai IP Keycloak ở cổng 8080 đều hết thời gian chờ. Discovery qua gateway bằng TLS trả 200. Docker xác nhận Keycloak ngoài `edge`, trusted proxy khớp IP gateway trên `identity-gateway`, và 6/6 container healthy.
 - Phép hồi quy HEAD từ 404 trước sửa sang 403 sau sửa. `nginx -t` đạt, chỉ reload gateway. Reader có đúng role quản trị realm `view-events`, GET audit trả 200 với 30 sự kiện đúng loại, OPTIONS trả 403, các route Users, Clients, Admin Events, Events Config và audit qua cổng 443 trả 404. Role `view-events` vẫn có phạm vi đọc rộng hơn khi gọi trực tiếp IdP.
 - PostgreSQL giữ named volume hiện có. Truy vấn chỉ đọc đếm được credential mật khẩu của ba tài khoản thử, cùng một đăng ký TOTP cho Teacher và một cho Admin. Lượt review không chạy lại provisioning hay MFA thủ công. TC01–TC29 giữ `NOT RUN`.
+
+## 19/12/2026 · 04B · TV2
+
+- Probe có state, nonce, PKCE S256 và ràng buộc cookie độc lập theo giao dịch, hạn 120 giây và chỉ dùng một lần. Audit Student BFF yêu cầu ADMIN trên đường dẫn đọc, kể cả HEAD. Đã giới hạn loại sự kiện ở cả truy vấn Keycloak lẫn bộ lọc response. BFF ghi log xác thực đã lọc.
+- Maven 35/35 sau khi bổ sung regression cho HEAD, CORS, `no-store`, probe đồng thời và replay. MockMvc xác nhận phiên ADMIN nhận trạng thái nguồn không khả dụng khi thiếu cấu hình. MFA bằng OTP hợp lệ và audit ADMIN đầu cuối vẫn cần kiểm chứng. TC01–TC29 vẫn `NOT RUN`.
+
+## 19/12/2026 · 04B-REVIEW · TV2
+
+- Rà soát Standards và Spec đối với giao dịch probe, xác minh OIDC, cổng quyền ADMIN và projection audit. Dùng lại log Maven 35/35. Chrome từ origin Visualizer xác nhận audit ẩn danh trả 401 và `Cache-Control: no-store`. Đối chiếu minh chứng 04B-FIX cho Teacher/Student bị từ chối và Admin đọc được audit sau MFA. TC01–TC29 giữ `NOT RUN`.
