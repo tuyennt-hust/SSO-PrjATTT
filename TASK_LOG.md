@@ -337,3 +337,13 @@
 
 - Test upstream Nginx dùng cookie giả lập thất bại trước bản sửa và đạt 20/20 sau sửa. Chrome xác nhận baseline và SSO hoạt động trong cùng profile với phiên riêng, logout đúng phạm vi, SSO/SLO ba RP và POST thiếu CSRF bị từ chối. Bằng chứng `experiments/results/cookie-isolation-regression.json` chỉ giữ tên và thuộc tính cookie, trạng thái và thời gian.
 - Đo lại sau khi sửa đường chuyển tiếp với sáu cặp và 36/36 quan sát đạt. Bộ chính `experiments/results/cookie-isolation/` giữ median truy cập 1.145,38 và 1.370,22 ms, hiệu theo cặp +237,33 ms, mật khẩu 3 và 1. Tính lại thống kê từ CSV. Giữ nguyên tất cả bộ cũ, dùng lại bằng chứng outage. TC01–TC29 giữ `NOT RUN`.
+
+## 19/12/2026 · 05A-1 · TV3
+
+- Run 05A1-20261219T070759Z trên 73f41d6. [Kết quả](docs/TEST_RESULTS.md) và [minh chứng đã lọc](tests/functional/05A1-20261219T070759Z.md) ghi 10 PASS, 2 BLOCKED và 17 NOT RUN. TC04 hoãn thử ngưỡng theo người vận hành. TC15 thiếu phép xác nhận trực tiếp từ chối phiên RP khác tại kho phiên.
+- Đối chiếu Chrome CDP, sự kiện IdP và log BFF. API dùng fetch trong phiên Chrome, chưa chạy Postman. Rà soát Standards và Spec dẫn đến kiểm tra bổ sung dữ liệu công khai, fixture Student và probe trên profile sạch. Chưa phát hiện lỗi triển khai trong phần đã kiểm tra.
+
+## 19/12/2026 · 05A-1-FINISH · TV3
+
+- [Lượt bổ sung](tests/functional/05A1-FOLLOWUP-20261219T073202Z.md) dùng Tc15StoreIsolation.java trên lớp kho phiên của build 73f41d6. TC15 chuyển sang PASS với 3 đối chứng cục bộ và 6 cặp chéo. TC04 vẫn BLOCKED sau khi đọc policy, chờ phê duyệt môi trường và fixture riêng. [TEST_RESULTS](docs/TEST_RESULTS.md) ghi 11 PASS, 0 FAIL, 1 BLOCKED và 17 NOT RUN.
+- TC03 có bằng chứng audience gián tiếp. Chưa có collection và chưa tìm thấy Postman CLI hoặc Newman trên PATH. Không cài đặt thêm hay chạy lại các ca đã đạt.
