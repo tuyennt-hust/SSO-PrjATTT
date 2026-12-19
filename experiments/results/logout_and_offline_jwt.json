@@ -1,0 +1,52 @@
+{
+  "recordedAtUtc": "2026-12-19T02:51:09.648Z",
+  "trials": {
+    "baselineIsolationAndLogout": {
+      "status": "PASS",
+      "afterSingleAppLoginStatuses": {
+        "https://student.hust-sso.test:8444": 200,
+        "https://elearning.hust-sso.test:8445": 401,
+        "https://library.hust-sso.test:8446": 401
+      },
+      "afterStudentIndependentLogoutStatuses": {
+        "https://student.hust-sso.test:8444": 401,
+        "https://elearning.hust-sso.test:8445": 200,
+        "https://library.hust-sso.test:8446": 200
+      },
+      "logoutDurationMs": 18
+    },
+    "ssoLocalLogout": {
+      "status": "PASS",
+      "afterLocalStatuses": {
+        "https://student.hust-sso.test": 401,
+        "https://elearning.hust-sso.test": 200,
+        "https://library.hust-sso.test": 200
+      },
+      "durationMs": 30
+    },
+    "ssoSingleLogout": {
+      "status": "PASS",
+      "afterSloStatuses": {
+        "https://student.hust-sso.test": 401,
+        "https://elearning.hust-sso.test": 401,
+        "https://library.hust-sso.test": 401
+      },
+      "durationMs": 280
+    },
+    "offlineJwtVsInvalidatedSession": {
+      "status": "PASS",
+      "onlineInvalidatedRpApiStatus": 401,
+      "offlineUnexpiredFixture": {
+        "valid": true,
+        "reason": "valid_signature_and_unexpired",
+        "exp": 1797648844
+      },
+      "offlineExpiredFixture": {
+        "valid": false,
+        "reason": "token_expired",
+        "exp": 1797648554
+      },
+      "note": "Isolated ephemeral RSA-256 fixture validates offline unexpired JWT=true and expired JWT=false while live SLO-invalidated RP API immediately rejects with HTTP 401."
+    }
+  }
+}

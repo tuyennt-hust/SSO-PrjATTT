@@ -1,0 +1,111 @@
+{
+  "recordedAtUtc": "2026-12-19T04:11:35.459Z",
+  "trials": {
+    "baselineIsolationAndLogout": {
+      "status": "PASS",
+      "afterSingleAppLoginStatuses": {
+        "https://student.hust-sso.test:8444": 200,
+        "https://elearning.hust-sso.test:8445": 401,
+        "https://library.hust-sso.test:8446": 401
+      },
+      "afterStudentIndependentLogoutStatuses": {
+        "https://student.hust-sso.test:8444": 401,
+        "https://elearning.hust-sso.test:8445": 200,
+        "https://library.hust-sso.test:8446": 200
+      },
+      "logoutDurationMs": 27
+    },
+    "sameProfile": {
+      "baselineOnlyToSso": [
+        401,
+        401,
+        401
+      ],
+      "ssoOnlyToBaseline": 401,
+      "baselineAfterSlo": [
+        401,
+        200,
+        200
+      ],
+      "missingCsrf": {
+        "baseline": 403,
+        "sso": 403
+      },
+      "attributes": [
+        {
+          "name": "__Host-hust-base-elearning",
+          "domain": "elearning.hust-sso.test",
+          "path": "/",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "__Host-hust-base-library",
+          "domain": "library.hust-sso.test",
+          "path": "/",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "__Host-hust-student",
+          "domain": "student.hust-sso.test",
+          "path": "/",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "__Host-hust-elearning",
+          "domain": "elearning.hust-sso.test",
+          "path": "/",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "Lax"
+        },
+        {
+          "name": "__Host-hust-library",
+          "domain": "library.hust-sso.test",
+          "path": "/",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "Lax"
+        }
+      ]
+    },
+    "ssoLocalLogout": {
+      "status": "PASS",
+      "afterLocalStatuses": {
+        "https://student.hust-sso.test": 401,
+        "https://elearning.hust-sso.test": 200,
+        "https://library.hust-sso.test": 200
+      },
+      "durationMs": 28
+    },
+    "ssoSingleLogout": {
+      "status": "PASS",
+      "afterSloStatuses": {
+        "https://student.hust-sso.test": 401,
+        "https://elearning.hust-sso.test": 401,
+        "https://library.hust-sso.test": 401
+      },
+      "durationMs": 674
+    },
+    "offlineJwtVsInvalidatedSession": {
+      "status": "PASS",
+      "onlineInvalidatedRpApiStatus": 401,
+      "offlineUnexpiredFixture": {
+        "valid": true,
+        "reason": "valid_signature_and_unexpired",
+        "exp": 1797653669
+      },
+      "offlineExpiredFixture": {
+        "valid": false,
+        "reason": "token_expired",
+        "exp": 1797653379
+      },
+      "note": "An isolated RS256 fixture passed before expiration and failed after expiration. The live RP API returned HTTP 401 when probed after SLO."
+    }
+  }
+}

@@ -1,0 +1,7 @@
+run_id,group,pair_id,trial_order,execution_mode,app,profile,password_submissions,auth_duration_ms,access_duration_ms,outcome,config_ref,error,evidence_id
+"WARMUP-BASELINE","baseline",0,"warmup","automated_chrome_cdp","student-portal","hust-exp-baseline-p0-TMT8Vi",1,208.28,471.69,"PASS","04C-COOKIE-FIX-20261219","","EV-04C-WARMUP-BASELINE"
+"WARMUP-BASELINE","baseline",0,"warmup","automated_chrome_cdp","elearning","hust-exp-baseline-p0-TMT8Vi",1,153.58,298.33,"PASS","04C-COOKIE-FIX-20261219","","EV-04C-WARMUP-BASELINE"
+"WARMUP-BASELINE","baseline",0,"warmup","automated_chrome_cdp","digital-library","hust-exp-baseline-p0-TMT8Vi",1,192.56,448.99,"PASS","04C-COOKIE-FIX-20261219","","EV-04C-WARMUP-BASELINE"
+"WARMUP-SSO","sso",0,"warmup","automated_chrome_cdp","student-portal","hust-exp-sso-p0-DBGOAG",1,568.5,833.23,"PASS","04C-COOKIE-FIX-20261219","","EV-04C-WARMUP-SSO"
+"WARMUP-SSO","sso",0,"warmup","automated_chrome_cdp","elearning","hust-exp-sso-p0-DBGOAG",0,243.86,323.39,"PASS","04C-COOKIE-FIX-20261219","","EV-04C-WARMUP-SSO"
+"WARMUP-SSO","sso",0,"warmup","automated_chrome_cdp","digital-library","hust-exp-sso-p0-DBGOAG",0,249.41,523.09,"PASS","04C-COOKIE-FIX-20261219","","EV-04C-WARMUP-SSO"

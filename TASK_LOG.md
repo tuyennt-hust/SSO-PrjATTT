@@ -313,3 +313,15 @@
 
 - Rà soát Standards và Spec, cập nhật `visualizer/src/Architecture.tsx` và `visualizer/README.md` theo ADR-012. Đã gỡ giá trị mã thử khỏi nhật ký 04B-FIX và giữ kết quả bị từ chối. Dùng lại ảnh chụp cùng ghi nhận Chrome cho nghiệm thu MFA và audit.
 - Vitest 15/15 và Vite build đạt sau khi sửa sơ đồ. Chrome headless xác nhận Keycloak hiển thị ngoài vùng `edge`, sơ đồ không tràn ngang ở 390 và 1440 px, và Tab tới username/password hiện viền focus navy 2 px. TC01–TC29 giữ `NOT RUN`.
+
+## 19/12/2026 · 04C-RESUME · TV3
+
+- Kiểm kê và ghi SHA-256 dữ liệu checkpoint. Tính lại 36/36 quan sát từ sáu cặp, phân biệt mốc hiển thị bảng Library với dữ liệu thật. Giữ nguyên checkpoint và lưu riêng lượt trung gian vẫn dùng mốc cũ. Lượt chính dùng hàng sách đã tải và tiến độ học phần đã xác thực, sáu cặp và 36/36 quan sát đạt. Bộ phân tích loại cặp thiếu khỏi thống kê và giữ dòng lỗi trong CSV. Kiểm tra độc lập từ CSV xác nhận median/IQR theo app và tổng workflow.
+- Baseline và SSO lần lượt cần ba và một lần gửi mật khẩu. Tổng truy cập trung vị 1.343,35 và 1.718,56 ms, IQR 241,30 và 269,62 ms. Hiệu theo cặp trung vị +306,20 ms, IQR 317,22 ms. Lưu số liệu, SVG, giới hạn và hướng dẫn tại [experiments/README.md](experiments/README.md).
+- Dùng minh chứng checkpoint cho cô lập phiên, local logout, SLO và JWT offline tổng hợp. Lượt outage đầu thiếu bằng chứng ở mốc đăng nhập mới nhưng khôi phục Discovery/JWKS về 200. Lượt thử lại có phê duyệt ghi nhận 504 khi đăng nhập mới, 200 trước hạn, 503 trong 4.050–4.059 ms sau hạn, và ba baseline vẫn trả 200. Sau khi khởi động lại cùng container, Discovery/JWKS, đăng nhập mới và ba phiên RP đều trả 200.
+- Standards và Spec rà soát độc lập. Đã sửa containment file tĩnh, mốc nội dung, lọc dữ liệu lỗi, điều kiện đủ cặp, lưu bằng chứng outage và tự phục hồi. Baseline và analyzer đạt 3/3 test Node. Không dùng lại ảnh hay thực hiện lại MFA thủ công. TC01–TC29 giữ `NOT RUN`.
+
+## 19/12/2026 · 04C-COOKIE-FIX · TV3
+
+- Test upstream Nginx dùng cookie giả lập thất bại trước bản sửa và đạt 20/20 sau sửa. Chrome xác nhận baseline và SSO hoạt động trong cùng profile với phiên riêng, logout đúng phạm vi, SSO/SLO ba RP và POST thiếu CSRF bị từ chối. Bằng chứng `experiments/results/cookie-isolation-regression.json` chỉ giữ tên và thuộc tính cookie, trạng thái và thời gian.
+- Đo lại sau khi sửa đường chuyển tiếp với sáu cặp và 36/36 quan sát đạt. Bộ chính `experiments/results/cookie-isolation/` giữ median truy cập 1.145,38 và 1.370,22 ms, hiệu theo cặp +237,33 ms, mật khẩu 3 và 1. Tính lại thống kê từ CSV. Giữ nguyên tất cả bộ cũ, dùng lại bằng chứng outage. TC01–TC29 giữ `NOT RUN`.
