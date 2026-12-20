@@ -347,3 +347,13 @@
 
 - [Lượt bổ sung](tests/functional/05A1-FOLLOWUP-20261219T073202Z.md) dùng Tc15StoreIsolation.java trên lớp kho phiên của build 73f41d6. TC15 chuyển sang PASS với 3 đối chứng cục bộ và 6 cặp chéo. TC04 vẫn BLOCKED sau khi đọc policy, chờ phê duyệt môi trường và fixture riêng. [TEST_RESULTS](docs/TEST_RESULTS.md) ghi 11 PASS, 0 FAIL, 1 BLOCKED và 17 NOT RUN.
 - TC03 có bằng chứng audience gián tiếp. Chưa có collection và chưa tìm thấy Postman CLI hoặc Newman trên PATH. Không cài đặt thêm hay chạy lại các ca đã đạt.
+
+## 19/12/2026 · 05A-2A · TV3
+
+- PR #13 đã tích hợp. Đồng bộ main và ba nhánh kỹ thuật bằng fast-forward tới 1bcd1d3. Đã push thường ba nhánh và đối chiếu tám ref.
+- [Nghiệm thu 05A2A-20261219T085326Z](tests/security/05A2A-20261219T085326Z.md) bổ sung 7 PASS, 6 BLOCKED trong 13 ca. [Tổng hợp](docs/TEST_RESULTS.md) có 18 PASS, 0 FAIL, 7 BLOCKED, 4 NOT RUN. Chưa chạy Postman, chưa thử ngưỡng hay gián đoạn dịch vụ.
+
+## 19/12/2026 · 05A-2A-FINISH · TV3
+
+- [05A2A-FINISH-20261219T142153Z](tests/security/05A2A-FINISH-20261219T142153Z.md) bổ sung 4 PASS qua kiểm policy redirect, quan sát Chrome ba RP, test polling cô lập và đối chiếu ma trận audit. TC11 và TC18 còn thiếu bằng chứng. [TEST_RESULTS](docs/TEST_RESULTS.md) tổng hợp 22 PASS, 0 FAIL, 3 BLOCKED và 4 NOT RUN.
+- Chưa chạy Postman, chưa cài runner. Không thử lại OTP sai hoặc thực hiện các ca hoãn.
