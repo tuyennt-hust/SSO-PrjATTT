@@ -87,7 +87,7 @@ export function App() {
       <a className="skip-link" href="#main">Chuyển tới nội dung chính</a>
       <header className="topbar">
         <div className="shell topbar-inner">
-          <a className="site-brand" href="#main"><Radar aria-hidden="true" /> HUST SSO Lab</a>
+          <a className="site-brand" href="#main"><Radar aria-hidden="true" /> Đài quan sát SSO</a>
           <nav aria-label="Điều hướng Visualizer">
             <a href="#live">Phiên ứng dụng</a>
             <a href="#architecture">Kiến trúc</a>
@@ -157,7 +157,7 @@ export function App() {
 
           <IdpObservation student={snapshot.byApp['student-portal']} />
         </div>
-        <footer>Dữ liệu và tài khoản giả lập trong HUST SSO Lab.</footer>
+        <footer>Dữ liệu và tài khoản giả lập.</footer>
       </main>
     </>
   );

@@ -66,3 +66,39 @@ Tổng hiện tại **11 PASS, 0 FAIL, 1 BLOCKED, 17 NOT RUN**. TC03 giữ PASS 
 | FAIL | 0 | — |
 | BLOCKED | 3 | TC04, TC11, TC18 |
 | NOT RUN | 4 | TC14, TC26, TC27, TC29 |
+
+## 05A-FINAL · 05A-FINAL-20261220T014155Z
+
+[Minh chứng đã lọc, giới hạn và cách tái lập](../tests/security/05A-FINAL-20261220T014155Z.md). Giữ 22 PASS từ 05A-2A-FINISH. Bổ sung TC26, TC27, TC29. TC14 có số liệu outage nhưng thiếu bằng chứng profile browser sạch lúc login mới. TC04 thiếu ngưỡng, TC11 thiếu kiểm tra phiên sau OTP lỗi cùng lượt, TC18 thiếu kiểm chứng verifier thật và kho phiên cho mọi nhánh. Newman 6.2.3 đạt 10/10 GET và 16/16 assertion, không tính thêm ca.
+
+| Trạng thái | Số ca | Mã |
+| --- | --- | --- |
+| PASS | 25 | TC01, TC02, TC03, TC05, TC06, TC07, TC08, TC09, TC10, TC12, TC13, TC15, TC16, TC17, TC19, TC20, TC21, TC22, TC23, TC24, TC25, TC26, TC27, TC28, TC29 |
+| FAIL | 0 | — |
+| BLOCKED | 4 | TC04, TC11, TC14, TC18 |
+| NOT RUN | 0 | — |
+
+## 05A-CLOSE · 05A-CLOSE-20261220 · trạng thái cuối
+
+[Bằng chứng mới, kiểm thử hồi quy và giới hạn](../tests/security/05A-CLOSE-20261220.md). Kế thừa 25 PASS từ 05A-FINAL-20261220T014155Z, đối chiếu thêm các giao dịch sau nâng cấp. TC04 POLICY, TC11 INT, TC14 INT + 04C, TC18 TX sau sửa đều PASS. Không sửa các bảng lịch sử. AP01–02 chưa hoàn thành, tách khỏi 29 tiêu chí.
+
+| Trạng thái | Số ca | Mã |
+|---|---:|---|
+| PASS |29| TC01, TC02, TC03, TC04, TC05, TC06, TC07, TC08, TC09, TC10, TC11, TC12, TC13, TC14, TC15, TC16, TC17, TC18, TC19, TC20, TC21, TC22, TC23, TC24, TC25, TC26, TC27, TC28, TC29 |
+| FAIL |0| — |
+| BLOCKED |0| — |
+| NOT RUN |0| — |
+
+## 05A-SECURE-20261220 · hồi quy sau bảo trì
+
+Giữ nguyên 29 PASS của 05A-CLOSE. Lượt này dùng Chrome trên lab chính với phiên mới, không chạy lại toàn bộ TEST_PLAN.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| HTTPS, Discovery và JWKS | 200, issuer đúng, có khóa công khai |
+| Student | Đúng vai trò trên ba RP, hồ sơ khớp, quyền giảng viên, tài nguyên quản trị và audit đều 403 |
+| ADMIN ứng dụng | Đăng nhập tương tác qua Keycloak, tài khoản có đăng ký OTP. Hồ sơ Student 403, khu vực giảng viên, tài nguyên quản trị và audit 200 |
+| Hai lượt | Visualizer 1 → 3 → 0, logout Student chỉ kết thúc phiên cục bộ, đăng nhập lại qua SSO và SLO trả 401 trên cả ba RP |
+| Toàn vẹn | 10/10 healthy, 4 user realm ứng dụng, 2 đăng ký OTP, không đổi dữ liệu đo 04C |
+
+Không ghi dữ liệu nhập MFA, token, cookie hay ảnh hồ sơ thật. Kiểm tra phục hồi và giới hạn bằng chứng được ghi tại mục 05A-SECURE-20261220 trong SECURITY_ANALYSIS của TV1.
