@@ -357,3 +357,17 @@
 
 - [05A2A-FINISH-20261219T142153Z](tests/security/05A2A-FINISH-20261219T142153Z.md) bổ sung 4 PASS qua kiểm policy redirect, quan sát Chrome ba RP, test polling cô lập và đối chiếu ma trận audit. TC11 và TC18 còn thiếu bằng chứng. [TEST_RESULTS](docs/TEST_RESULTS.md) tổng hợp 22 PASS, 0 FAIL, 3 BLOCKED và 4 NOT RUN.
 - Chưa chạy Postman, chưa cài runner. Không thử lại OTP sai hoặc thực hiện các ca hoãn.
+
+## 20/12/2026 · 05A-FINAL · TV1
+
+- Tại be5dfc4, cập nhật docs/THREAT_MODEL.md và docs/SECURITY_ANALYSIS.md. Đối chiếu DFD, TM-01–10, ADR-012, các lớp Spring, gateway, realm và bằng chứng TV3.
+- Triển khai bản archive riêng, TLS và dữ liệu mới, edge riêng, chỉ bind loopback 18443. Sáu dịch vụ healthy sau restart. Xác minh giới hạn reader tại IdP và allowlist Nginx. Số liệu chi tiết thuộc lượt 05A-FINAL-20261220T014155Z của TV3.
+- Không đổi kiến trúc hay mã ứng dụng. AP01–02 hoãn, còn rủi ro credential đã lộ. AP03–07 chỉ dùng lab riêng. Chưa phê duyệt 05B.
+
+## 20/12/2026 · 05A-CLOSE · TV1
+
+THREAT_MODEL và SECURITY_ANALYSIS bổ sung rủi ro tái cấp tài khoản, tự thử lại SSO và giới hạn 04C. AP01–02 đã duyệt có điều kiện, chưa thể xoay do thiếu bằng chứng phục hồi DB và quyền quản trị dự phòng. 10 container chính healthy, giữ volume. Chưa tích hợp Git, chưa bắt đầu 05B.
+
+## 20/12/2026 · 05A-SECURE-20261220 · TV1
+
+Hoàn tất AP01–02 sau kiểm thử pg_restore độc lập và xác minh đường quản trị dự phòng đã duyệt. Thay 6 bí mật hạ tầng, giữ volume và tài khoản ứng dụng. Đã cập nhật SECURITY_ANALYSIS, THREAT_MODEL và ghi giới hạn DPAPI. Chưa thực hiện thao tác tích hợp Git hoặc bắt đầu 05B.

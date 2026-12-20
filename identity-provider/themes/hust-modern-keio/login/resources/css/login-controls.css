@@ -1,0 +1,88 @@
+#keycloak-bg .hust-locale {
+  position: absolute;
+  inset: 1.5rem 2rem auto auto;
+  z-index: 3;
+  width: 9.5rem;
+}
+#keycloak-bg .hust-locale select {
+  width: 100%;
+  padding: .5rem 2.4rem .5rem .875rem;
+}
+#keycloak-bg .hust-locale .pf-v5-c-form-control__utilities {
+  position: absolute;
+  right: .875rem;
+  pointer-events: none;
+}
+
+#keycloak-bg .pf-v5-c-input-group:has(#password) {
+  border: 1px solid var(--hust-input-border);
+  border-radius: .25rem;
+  background: var(--hust-neutral);
+}
+#keycloak-bg #kc-form-login .pf-v5-c-input-group:has(#password) :is(.pf-v5-c-form-control,button) {
+  min-height: calc(2.875rem - 2px);
+  border: none;
+  outline: none;
+  margin: 0;
+}
+@media (min-width: 768px) {
+  #keycloak-bg .pf-v5-c-login__main {
+    padding-block: 6rem;
+  }
+}
+
+@media (max-width: 767px) {
+  #keycloak-bg .hust-locale {
+    top: .875rem;
+    right: 1rem;
+    width: 8.75rem;
+  }
+
+  #keycloak-bg .academic-scene { width: 7rem; margin: 0; }
+  #keycloak-bg .hust-services { margin-top: .5rem; }
+}
+.academic-scene { display: block; width: 100%; height: auto; }
+
+/* Only the outer field paints focus. PatternFly sets an inset offset on its inputs. */
+#kc-form-login :is(#username, #password, #password-show-password):focus,
+#keycloak-bg #kc-form-login .pf-v5-c-input-group:has(#password) .pf-v5-c-form-control {
+  outline: none;
+  outline-offset: 0;
+  box-shadow: none;
+}
+
+#keycloak-bg #kc-form-login .pf-v5-c-input-group:has(#password) button:focus-visible {
+  background: var(--hust-navy);
+  color: var(--hust-white);
+}
+
+#keycloak-bg #kc-form-login :is(.pf-v5-c-form-control:has(> #username), .pf-v5-c-input-group:has(#password)) {
+  transition: none;
+  outline: none;
+  outline-offset: 0;
+}
+
+#keycloak-bg #kc-form-login :is(.pf-v5-c-form-control:has(> #username), .pf-v5-c-input-group:has(#password)):where(.pf-m-error, :has(.pf-m-error, [aria-invalid="true"])) {
+  border-color: var(--hust-burgundy);
+  background: #fff3f4;
+}
+
+#keycloak-bg #kc-form-login .pf-v5-c-input-group:has(#password) .pf-v5-c-form-control {
+  background: transparent;
+}
+
+#keycloak-bg #kc-form-login :is(.pf-v5-c-form-control:has(> #username), .pf-v5-c-input-group:has(#password)):focus-within {
+  border-color: var(--hust-navy);
+  box-shadow: 0 0 0 2px var(--hust-navy);
+}
+
+@media (forced-colors: active) {
+  #keycloak-bg #kc-form-login :is(.pf-v5-c-form-control:has(> #username), .pf-v5-c-input-group:has(#password)):focus-within {
+    outline: 2px solid Highlight;
+  }
+  #keycloak-bg #kc-form-login .pf-v5-c-input-group:has(#password) button:focus-visible {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
