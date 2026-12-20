@@ -44,3 +44,25 @@ TC06–TC08, TC10–TC11, TC14, TC17–TC21 và TC24–TC29 giữ **NOT RUN**. T
 | TC04 | Đã đối chiếu chính sách realm và bằng chứng lỗi B1. Thiếu kiểm chứng ngưỡng trên fixture riêng được phê duyệt. | BLOCKED |
 
 Tổng hiện tại **11 PASS, 0 FAIL, 1 BLOCKED, 17 NOT RUN**. TC03 giữ PASS với bằng chứng gián tiếp về audience. TC08 và lượt chạy Postman chưa thực hiện.
+
+## 05A-2A · 05A2A-20261219T085326Z
+
+[Mốc UTC, cấu hình, kết quả từng ca và giới hạn bằng chứng](../tests/security/05A2A-20261219T085326Z.md). Giữ nguyên lịch sử hai lượt 05A-1. TC08 đã kiểm tra audience riêng. Collection chỉ kiểm tra tĩnh và mô phỏng guard. HTTP chạy bằng Node, chưa chạy Postman.
+
+| Trạng thái | Số ca | Mã |
+| --- | --- | --- |
+| PASS | 18 | TC01, TC02, TC03, TC05, TC06, TC07, TC08, TC09, TC12, TC13, TC15, TC16, TC17, TC20, TC21, TC22, TC23, TC25 |
+| FAIL | 0 | — |
+| BLOCKED | 7 | TC04, TC10, TC11, TC18, TC19, TC24, TC28 |
+| NOT RUN | 4 | TC14, TC26, TC27, TC29 |
+
+## 05A-2A-FINISH · 05A2A-FINISH-20261219T142153Z
+
+[Đối chiếu từng tiêu chí, giờ UTC, nguồn và giới hạn](../tests/security/05A2A-FINISH-20261219T142153Z.md). TC10, TC19, TC24 và TC28 chuyển sang PASS. TC11 thiếu xác nhận browser sạch ở lượt OTP lỗi. TC18 thiếu kiểm chứng verifier thực tế và phiên cuối callback. TC04 giữ nguyên. Postman vẫn NOT RUN.
+
+| Trạng thái | Số ca | Mã |
+| --- | --- | --- |
+| PASS | 22 | TC01, TC02, TC03, TC05, TC06, TC07, TC08, TC09, TC10, TC12, TC13, TC15, TC16, TC17, TC19, TC20, TC21, TC22, TC23, TC24, TC25, TC28 |
+| FAIL | 0 | — |
+| BLOCKED | 3 | TC04, TC11, TC18 |
+| NOT RUN | 4 | TC14, TC26, TC27, TC29 |
