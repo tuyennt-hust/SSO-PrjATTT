@@ -1,5 +1,5 @@
 <#-- Adapted from Keycloak 26.8.2 keycloak.v2/login/template.ftl (Apache-2.0).
-     Local changes are limited to the service branding and synthetic-account notice. -->
+     Local changes are limited to the service branding and locale layout. -->
 <#import "field.ftl" as field>
 <#import "footer.ftl" as loginFooter>
 <#import "theme-resources.ftl" as themeResourceTags>
@@ -40,7 +40,7 @@
             <meta name="${meta?split('==')[0]}" content="${meta?split('==')[1]}"/>
         </#list>
     </#if>
-    <title>${title!}</title>
+    <title>${msg("hustBrandDescription")} · SSO</title>
     <#if themeResources?? && themeResources.favicons?has_content>
         <@themeResourceTags.renderFavicons themeResources.favicons url.resourcesPath />
     <#else>
@@ -60,6 +60,7 @@
             <link href="${url.resourcesPath}/${style}" rel="stylesheet" />
         </#list>
     </#if>
+    <link href="${url.resourcesPath}/css/login-controls.css" rel="stylesheet" />
     <script type="importmap">
         {
             "imports": {
@@ -155,8 +156,7 @@
   <div class="${properties.kcLoginContainer!}">
     <aside id="kc-header" class="hust-brand" aria-label="${msg("hustBrandLabel")}">
       <div class="hust-brand-content">
-        <p class="hust-brand-name" id="kc-header-wrapper">HUST SSO Lab</p>
-        <p class="hust-brand-description">${msg("hustBrandDescription")}</p>
+        <img class="academic-scene" src="${url.resourcesPath}/img/reading-hall.svg" alt="" />
         <ul class="hust-services" role="list">
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v5l6 3 6-3v-5"/></svg>
@@ -173,11 +173,8 @@
         </ul>
       </div>
     </aside>
-    <main class="${properties.kcLoginMain!}">
-      <div class="${properties.kcLoginMainHeader!}">
-        <h1 class="${properties.kcLoginMainTitle!}" id="kc-page-title"><#nested "header"></h1>
         <#if realm.internationalizationEnabled  && locale.supported?size gt 1>
-        <div class="${properties.kcLoginMainHeaderUtilities!}">
+        <div class="hust-locale">
           <div class="${properties.kcInputClass!}">
             <select
               aria-label="${msg("languages")}"
@@ -214,6 +211,10 @@
           </div>
         </div>
         </#if>
+    <main class="${properties.kcLoginMain!}">
+      <div class="${properties.kcLoginMainHeader!}">
+        <h1 class="${properties.kcLoginMainTitle!}" id="kc-page-title"><#nested "header"></h1>
+
       </div>
       <div class="${properties.kcLoginMainBody!}">
         <#if !(auth?has_content && auth.showUsername() && !auth.showResetCredentials())>
@@ -297,9 +298,6 @@
       </div>
 
         <div class="${properties.kcLoginMainFooter!}">
-            <#if pageId == "login">
-                <p class="hust-notice">${msg("hustSyntheticNotice")}</p>
-            </#if>
             <@loginFooter.content/>
         </div>
     </main>

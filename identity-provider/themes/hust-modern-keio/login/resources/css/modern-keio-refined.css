@@ -276,14 +276,6 @@ body#keycloak-bg {
   color: var(--hust-burgundy);
 }
 
-.hust-notice {
-  margin: 1.5rem 0 0;
-  padding-top: 1rem;
-  border-top: 1px solid var(--hust-border);
-  color: var(--hust-slate);
-  font-size: .875rem;
-}
-
 #keycloak-bg .pf-v5-c-login__main-body {
   overflow-wrap: anywhere;
 }
