@@ -357,3 +357,21 @@
 
 - [05A2A-FINISH-20261219T142153Z](tests/security/05A2A-FINISH-20261219T142153Z.md) bổ sung 4 PASS qua kiểm policy redirect, quan sát Chrome ba RP, test polling cô lập và đối chiếu ma trận audit. TC11 và TC18 còn thiếu bằng chứng. [TEST_RESULTS](docs/TEST_RESULTS.md) tổng hợp 22 PASS, 0 FAIL, 3 BLOCKED và 4 NOT RUN.
 - Chưa chạy Postman, chưa cài runner. Không thử lại OTP sai hoặc thực hiện các ca hoãn.
+
+## 20/12/2026 · 05A-FINAL · TV3
+
+- Cập nhật docs/TEST_RESULTS.md, thêm tests/security/05A-FINAL-20261220T014155Z.md và tests/security/05a-final.sh. Tái dùng 22 ca đạt và đối chiếu 04C trên bản sao. Không thay CSV, biểu đồ hay kết quả lịch sử.
+- Hồi quy MockMvc ngoại tuyến đạt 1/1, Newman 10 GET và 16 assertion đạt. TC26 ghi nhận Library còn truy cập được trước hạn khi mất callback, sau hạn trả 401. TC29 tái lập đủ 6 cặp.
+- TC04, TC11, TC14 và TC18 còn thiếu bằng chứng theo TEST_PLAN. Không thay implementation hoặc cấu hình lab đang dùng.
+
+## 20/12/2026 · 05A-APP-FINAL
+
+- Khai báo favicon SVG nội bộ dưới /assets/ để Visualizer không yêu cầu favicon mặc định. Build thành công, Chrome tải và giải mã được biểu tượng ở hai kích thước. Không thay cấu hình gateway, giao diện nghiệp vụ hay kết quả lịch sử.
+
+## 20/12/2026 · 05A-CLOSE · TV3
+
+TEST_RESULTS và tests/security/05A-CLOSE-20261220.md bổ sung TC04, TC11, TC14, TC18 cùng hồi quy Chrome/Keycloak trên mạng cô lập. 29 PASS. Giữ nguyên lần chạy cũ và dữ liệu 04C. Sự cố credential còn mở. Chưa tích hợp Git, chưa bắt đầu 05B.
+
+## 20/12/2026 · 05A-SECURE-20261220 · TV3
+
+Bổ sung TEST_RESULTS cho hồi quy Chrome sau bảo trì. Không thay ma trận 29 PASS, run ID cũ hay dữ liệu thực nghiệm. Chưa thực hiện thao tác tích hợp Git hoặc bắt đầu 05B.
