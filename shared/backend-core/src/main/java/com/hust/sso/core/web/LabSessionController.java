@@ -94,7 +94,7 @@ public class LabSessionController {
         stored.map(LabSessionRecord::roles).orElseGet(() -> LabRoleMapper.extractRoles(authentication));
     String primaryRole = LabRoleMapper.primaryRole(roles);
     String username = LabPublicIdentity.username(authentication);
-    String displayName = LabPublicIdentity.displayName(authentication);
+    String displayName = AcademicIdentity.name(authentication, primaryRole);
     Instant expiresAt = stored.map(LabSessionRecord::absoluteExpiresAt).orElse(null);
 
     Map<String, Object> user = new LinkedHashMap<>();
@@ -163,6 +163,19 @@ public class LabSessionController {
       HttpServletResponse response)
       throws IOException {
     response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+    // A rejected callback must not silently start another transaction using the IdP cookie.
+    if (request.getParameter("error") != null) {
+      response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+      response.setContentType("text/html;charset=UTF-8");
+      response.getWriter().write("""
+          <!doctype html><html lang="vi"><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Đăng nhập không thành công</title><main>
+          <h1>Đăng nhập không thành công</h1>
+          <a href="/">Trở về trang chủ</a></main></html>
+          """);
+      return;
+    }
     if (LabSecurityConfiguration.allowedReturnPath(returnTo)) {
       request.getSession(true).setAttribute(LabSecurityConfiguration.RETURN_TO_SESSION_ATTR, returnTo);
     }

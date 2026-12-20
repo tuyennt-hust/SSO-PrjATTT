@@ -1195,7 +1195,7 @@ a:hover {
 
 .hust-shell:is([data-app-id="student-portal"], [data-app-id="elearning"], [data-app-id="digital-library"]) .hust-user-summary {
   justify-content: flex-start;
-  gap: .55rem;
+  gap: .85rem;
   padding: 0;
   background: none;
   border: 0;

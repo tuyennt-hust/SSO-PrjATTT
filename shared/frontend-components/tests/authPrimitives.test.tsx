@@ -57,7 +57,6 @@ describe('Auth UI Primitives — Props/Callbacks Only & Zero Password Forms', ()
         displayName={fixture.displayName}
         username={fixture.username}
         userRole={fixture.role}
-        sessionStatus="active"
         actions={
           <>
             <LoginAction onLogin={onLogin} />
@@ -68,6 +67,10 @@ describe('Auth UI Primitives — Props/Callbacks Only & Zero Password Forms', ()
       />,
     );
 
+    expect(screen.queryByText('Đã đăng nhập')).toBeNull();
+    expect(screen.getByText(fixture.displayName)).toBeInTheDocument();
+    expect(screen.getByText(fixture.username)).toBeInTheDocument();
+    expect(screen.getByText('STUDENT · Sinh viên')).toBeInTheDocument();
     expect(container.querySelector('input[type="password"]')).toBeNull();
 
     await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));

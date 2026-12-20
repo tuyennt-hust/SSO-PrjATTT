@@ -1,0 +1,78 @@
+.public-entry {
+  min-height: 100svh;
+  background: #f4f6f8;
+  color: #182c40;
+  padding-bottom: 3rem;
+}
+.public-entry nav {
+  display: flex;
+  justify-content: center;
+  background: white;
+  gap: clamp(1rem, 5vw, 5rem);
+}
+.public-entry nav > * {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 4.25rem;
+  font-size: .95rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: #405165;
+  border-bottom: 3px solid transparent;
+}
+.public-entry nav :is([aria-current],a:hover) {
+  color: var(--hust-accent);
+  border-color: currentColor;
+}
+.public-entry header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--hust-accent);
+  color: white;
+  padding: 1rem max(5%, (100% - 62rem) / 2);
+  gap: 2rem;
+}
+.public-entry h1 {
+  font: 600 clamp(1.65rem, 2.7vw, 2.3rem)/1.35 var(--hust-font-sans);
+  margin: 0 0 1.5rem;
+  text-wrap: balance;
+  color: inherit;
+}
+.public-entry header .hust-btn {
+  color: var(--hust-accent);
+  background: white;
+  border: none;
+  border-radius: 4px;
+  min-height: 3rem;
+  padding-inline: 1.6rem;
+  font-weight: 600;
+}
+.public-entry header .hust-btn:hover:not(:disabled) {
+  color: var(--hust-accent);
+  background: var(--hust-accent-soft);
+}
+.entry-art { width: 40%; max-width: 25rem; height: auto; }
+.public-entry section { width: min(62rem, 90%); margin: 2rem auto 0; }
+.public-entry h2 { font-size: 1.38rem; margin: 0 0 1rem; color: var(--hust-accent); }
+.public-entry article {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  border-top: 1px solid #cbd5df;
+  padding: 1.25rem 0;
+}
+.public-entry time { font-size: .9rem; font-variant-numeric: tabular-nums; color: #4c5c70; }
+.public-entry h3 { margin: 0; font-size: 1.05rem; line-height: 1.45; }
+.public-entry p { font-size: .96rem; line-height: 1.65; margin: .35rem 0 0; color: #415369; }
+.public-entry nav a:focus-visible { outline: 3px solid var(--hust-accent); outline-offset: -3px; }
+.public-entry header button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+@media (max-width: 740px) {
+  .public-entry nav { gap: 0; justify-content: space-evenly; }
+  .public-entry nav > * { flex-direction: column; justify-content: center; gap: .3rem; font-size: .8rem; }
+  .public-entry header { flex-direction: column; text-align: center; gap: .7rem; padding-block: 1.5rem .4rem; }
+  .public-entry h1 { margin-bottom: 1rem; font-size: 1.5rem; }
+  .entry-art { width: min(75%, 17rem); }
+  .public-entry section { margin-top: 1.4rem; }
+  .public-entry article { grid-template-columns: 1fr; gap: .35rem; padding: 1rem 0; }
+}

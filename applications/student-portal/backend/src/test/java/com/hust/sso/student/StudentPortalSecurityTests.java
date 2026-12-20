@@ -333,4 +333,13 @@ class StudentPortalSecurityTests {
     jwt.sign(new RSASSASigner(ephemeralKeys.getPrivate()));
     return jwt.serialize();
   }
+  @Test
+  void rejectedLoginDoesNotStartAnotherAuthorization() throws Exception {
+    mockMvc.perform(get("/login").param("error", ""))
+        .andExpect(status().isUnauthorized())
+        .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+            .doesNotExist("Location"));
+    mockMvc.perform(get("/login"))
+        .andExpect(status().is3xxRedirection());
+  }
 }

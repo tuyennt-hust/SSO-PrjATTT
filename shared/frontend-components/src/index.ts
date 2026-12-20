@@ -166,3 +166,6 @@ export {
   type SyntheticScheduleSlot,
   type UserRole,
 } from './fixtures/academicFixtures';
+
+export { PublicEntry } from './components/layout/PublicEntry';
+export { BusinessPortal, Records, roleNames, type BusinessView } from './components/layout/BusinessPortal';
