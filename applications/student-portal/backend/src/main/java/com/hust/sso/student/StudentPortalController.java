@@ -3,6 +3,8 @@ package com.hust.sso.student;
 import com.hust.sso.core.web.LabPublicIdentity;
 
 import com.hust.sso.core.config.LabBffProperties;
+import com.hust.sso.core.web.AcademicData;
+import com.hust.sso.core.web.AcademicIdentity;
 import com.hust.sso.core.security.LabRoleMapper;
 import com.hust.sso.core.session.LabSessionStore;
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,18 +36,24 @@ public class StudentPortalController {
 
   @GetMapping("/api/profile")
   @PreAuthorize("hasRole('STUDENT')")
-  public ResponseEntity<Map<String, Object>> getProfile(HttpServletRequest request) {
+  public ResponseEntity<Map<String, Object>> getProfile(HttpServletRequest request, Authentication authentication) {
     touchActivity(request);
     Map<String, Object> profile = new LinkedHashMap<>();
-    profile.put("studentId", "SV-SIM-20229901");
-    profile.put("fullName", "Nguyễn Minh Hoàng (Giả lập)");
-    profile.put("email", "lab-student@lab.hust-sso.test");
-    profile.put("faculty", "Trường CNTT & TT (Mô phỏng)");
-    profile.put("program", "Kỹ thuật Phần mềm (Giả lập)");
-    profile.put("cpa", 3.48);
-    profile.put("earnedCredits", 96);
+    var rows = AcademicData.grades();
+    profile.put("studentId", AcademicIdentity.student(authentication, "id", "SV000001"));
+    profile.put("fullName", AcademicIdentity.name(authentication,"STUDENT"));
+    profile.put("birth", AcademicIdentity.student(authentication, "birth", "15/03/2005"));
+    profile.put("cohort", AcademicIdentity.student(authentication, "cohort", "K68"));
+    profile.put("className", AcademicIdentity.student(authentication, "class", "CNTT 02"));
+    profile.put("email", "sinhvien@example.edu");
+    profile.put("faculty", "Trường Công nghệ thông tin và Truyền thông");
+    profile.put("program", "Công nghệ thông tin");
+    profile.put("education", "Chính quy");
+    profile.put("status", "Đang học");
+    profile.put("cpa", AcademicData.average(rows));
+    profile.put("earnedCredits", AcademicData.credits(rows));
     profile.put("totalCredits", 132);
-    profile.put("semester", "2026.1 (Giả lập)");
+    profile.put("semester", AcademicData.TERM);
     return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(profile);
   }
 
@@ -53,43 +61,7 @@ public class StudentPortalController {
   @PreAuthorize("hasRole('STUDENT')")
   public ResponseEntity<List<Map<String, Object>>> getGrades(HttpServletRequest request) {
     touchActivity(request);
-    List<Map<String, Object>> rows =
-        List.of(
-            Map.of(
-                "code", "IT4015",
-                "titleVi", "Nhập môn An toàn thông tin",
-                "credits", 3,
-                "midtermSynthetic", 8.5,
-                "finalSynthetic", 9.0,
-                "letterSynthetic", "A"),
-            Map.of(
-                "code", "IT3080",
-                "titleVi", "Mạng máy tính",
-                "credits", 3,
-                "midtermSynthetic", 8.0,
-                "finalSynthetic", 8.5,
-                "letterSynthetic", "B+"),
-            Map.of(
-                "code", "IT3070",
-                "titleVi", "Nguyên lý hệ điều hành",
-                "credits", 3,
-                "midtermSynthetic", 7.5,
-                "finalSynthetic", 8.0,
-                "letterSynthetic", "B"),
-            Map.of(
-                "code", "IT3020",
-                "titleVi", "Toán rời rạc",
-                "credits", 3,
-                "midtermSynthetic", 9.0,
-                "finalSynthetic", 9.5,
-                "letterSynthetic", "A+"),
-            Map.of(
-                "code", "JP3110",
-                "titleVi", "Tiếng Nhật chuyên ngành 1",
-                "credits", 3,
-                "midtermSynthetic", 8.0,
-                "finalSynthetic", 8.5,
-                "letterSynthetic", "B+"));
+    var rows = AcademicData.grades();
     return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(rows);
   }
 
@@ -97,32 +69,7 @@ public class StudentPortalController {
   @PreAuthorize("hasRole('STUDENT')")
   public ResponseEntity<List<Map<String, Object>>> getSchedule(HttpServletRequest request) {
     touchActivity(request);
-    List<Map<String, Object>> slots =
-        List.of(
-            Map.of(
-                "day", "Thứ Hai",
-                "timeRange", "08:25 – 10:05",
-                "courseCode", "IT4015",
-                "courseTitle", "Nhập môn An toàn thông tin",
-                "roomSynthetic", "B1-304 (Giả lập)"),
-            Map.of(
-                "day", "Thứ Ba",
-                "timeRange", "12:30 – 14:55",
-                "courseCode", "IT3080",
-                "courseTitle", "Mạng máy tính",
-                "roomSynthetic", "D3-201 (Giả lập)"),
-            Map.of(
-                "day", "Thứ Tư",
-                "timeRange", "09:20 – 11:45",
-                "courseCode", "IT4082",
-                "courseTitle", "Kỹ thuật phần mềm",
-                "roomSynthetic", "TC-405 (Giả lập)"),
-            Map.of(
-                "day", "Thứ Năm",
-                "timeRange", "14:10 – 16:40",
-                "courseCode", "JP3110",
-                "courseTitle", "Tiếng Nhật chuyên ngành 1",
-                "roomSynthetic", "D6-102 (Giả lập)"));
+    var slots = AcademicData.schedule();
     return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(slots);
   }
 
@@ -134,7 +81,7 @@ public class StudentPortalController {
     List<String> roles = LabRoleMapper.extractRoles(authentication);
     Map<String, Object> body = new LinkedHashMap<>();
     body.put("username", LabPublicIdentity.username(authentication));
-    body.put("displayName", LabPublicIdentity.displayName(authentication) + " (Giả lập)");
+    body.put("displayName", AcademicIdentity.name(authentication, LabRoleMapper.primaryRole(roles)));
     body.put("role", LabRoleMapper.primaryRole(roles));
     body.put("roles", roles);
     body.put("appOrigin", properties.getOrigin());

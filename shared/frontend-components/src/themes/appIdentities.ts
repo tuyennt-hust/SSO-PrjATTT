@@ -43,7 +43,7 @@ export const APP_IDENTITIES: Record<AppIdentityId, AppIdentityConfig> = {
     code: 'RP-01',
     name: 'Student Portal',
     shortName: 'Cổng Sinh viên',
-    subtitle: 'Hồ sơ học vụ, bảng điểm và thời khóa biểu giả lập',
+    subtitle: 'Hồ sơ học vụ, bảng điểm và thời khóa biểu',
     inspiration: 'Keio Academic Information Workspace',
     layoutFocus: 'information',
     origin: 'https://student.hust-sso.test',
@@ -58,7 +58,7 @@ export const APP_IDENTITIES: Record<AppIdentityId, AppIdentityConfig> = {
       { id: 'overview', label: 'Tổng quan học vụ', href: '#overview' },
       { id: 'schedule', label: 'Thời khóa biểu', href: '#schedule' },
       { id: 'grades', label: 'Kết quả học tập', href: '#grades' },
-      { id: 'account', label: 'Hồ sơ & Tài khoản', href: '#account' },
+      { id: 'account', label: 'Hồ sơ cá nhân', href: '#account' },
     ],
   },
   elearning: {
@@ -80,8 +80,8 @@ export const APP_IDENTITIES: Record<AppIdentityId, AppIdentityConfig> = {
     defaultNav: [
       { id: 'courses', label: 'Học phần của tôi', href: '#courses' },
       { id: 'materials', label: 'Tài liệu học tập', href: '#materials' },
-      { id: 'assignments', label: 'Bài tập & Nộp bài', href: '#assignments' },
-      { id: 'teacher', label: 'Khu vực Giảng viên', href: '#teacher' },
+      { id: 'assignments', label: 'Bài tập', href: '#assignments' },
+      { id: 'teacher', label: 'Khu vực giảng viên', href: '#teacher' },
     ],
   },
   'digital-library': {
@@ -101,7 +101,7 @@ export const APP_IDENTITIES: Record<AppIdentityId, AppIdentityConfig> = {
     ],
     defaultNav: [
       { id: 'catalog', label: 'Tra cứu danh mục', href: '#catalog' },
-      { id: 'collections', label: 'Giáo trình CNTT', href: '#collections' },
+      { id: 'collections', label: 'Tài liệu chung', href: '#collections' },
       { id: 'restricted', label: 'Tài nguyên hạn chế', href: '#restricted' },
     ],
   },

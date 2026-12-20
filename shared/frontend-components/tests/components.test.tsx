@@ -190,7 +190,7 @@ describe('Shared UI Components — Interactions & Accessibility Semantics', () =
       </AppShell>,
     );
 
-    expect(screen.getByText('HUST SSO Lab')).toBeInTheDocument();
+    expect(screen.queryByText(/HUST/i)).not.toBeInTheDocument();
     expect(screen.queryByText('RP-01')).not.toBeInTheDocument();
     expect(screen.queryByText('https://student.hust-sso.test')).not.toBeInTheDocument();
     expect(screen.getByText('Chưa có dữ liệu')).toBeInTheDocument();

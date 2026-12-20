@@ -17,7 +17,7 @@ export function SignedInUserSummary({
   displayName,
   username,
   userRole,
-  sessionStatus = 'active',
+  sessionStatus,
   actions,
   className = '',
 }: SignedInUserSummaryProps) {
@@ -29,7 +29,7 @@ export function SignedInUserSummary({
         <span className="hust-user-summary-sub">{username}</span>
       </div>
       <RoleBadge userRole={userRole} />
-      <SessionStatusBadge status={sessionStatus} />
+      {sessionStatus && <SessionStatusBadge status={sessionStatus} />}
       {actions}
     </div>
   );

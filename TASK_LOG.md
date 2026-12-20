@@ -358,20 +358,60 @@
 - [05A2A-FINISH-20261219T142153Z](tests/security/05A2A-FINISH-20261219T142153Z.md) bổ sung 4 PASS qua kiểm policy redirect, quan sát Chrome ba RP, test polling cô lập và đối chiếu ma trận audit. TC11 và TC18 còn thiếu bằng chứng. [TEST_RESULTS](docs/TEST_RESULTS.md) tổng hợp 22 PASS, 0 FAIL, 3 BLOCKED và 4 NOT RUN.
 - Chưa chạy Postman, chưa cài runner. Không thử lại OTP sai hoặc thực hiện các ca hoãn.
 
+## 20/12/2026 · 05A-FINAL · TV1
+
+- Tại be5dfc4, cập nhật docs/THREAT_MODEL.md và docs/SECURITY_ANALYSIS.md. Đối chiếu DFD, TM-01–10, ADR-012, các lớp Spring, gateway, realm và bằng chứng TV3.
+- Triển khai bản archive riêng, TLS và dữ liệu mới, edge riêng, chỉ bind loopback 18443. Sáu dịch vụ healthy sau restart. Xác minh giới hạn reader tại IdP và allowlist Nginx. Số liệu chi tiết thuộc lượt 05A-FINAL-20261220T014155Z của TV3.
+- Không đổi kiến trúc hay mã ứng dụng. AP01–02 hoãn, còn rủi ro credential đã lộ. AP03–07 chỉ dùng lab riêng. Chưa phê duyệt 05B.
+
 ## 20/12/2026 · 05A-FINAL · TV3
 
 - Cập nhật docs/TEST_RESULTS.md, thêm tests/security/05A-FINAL-20261220T014155Z.md và tests/security/05a-final.sh. Tái dùng 22 ca đạt và đối chiếu 04C trên bản sao. Không thay CSV, biểu đồ hay kết quả lịch sử.
 - Hồi quy MockMvc ngoại tuyến đạt 1/1, Newman 10 GET và 16 assertion đạt. TC26 ghi nhận Library còn truy cập được trước hạn khi mất callback, sau hạn trả 401. TC29 tái lập đủ 6 cặp.
 - TC04, TC11, TC14 và TC18 còn thiếu bằng chứng theo TEST_PLAN. Không thay implementation hoặc cấu hình lab đang dùng.
 
+## 20/12/2026 · UI-UX-01 · TV2
+
+- Thay giao diện công khai ba RP bằng PublicEntry, trạng thái chờ phiên, liên kết giữa dịch vụ và hướng dẫn. Cập nhật AppShell, subtitle, tiêu đề tab và favicon. Không đổi API, luồng phiên hoặc Visualizer.
+- TypeScript và 23 test liên quan đạt. Build và triển khai từng BFF. Chrome kiểm 4 kích thước, 12 lượt chuyển đến IdP, không tràn ngang. Phiên đã đăng nhập và POST logout dùng fixture trình duyệt. Ảnh ngoài Git tại D:/ATTT/uiux01/neutral.
+
+## 20/12/2026 · UI-UX-02 · TV2
+
+- PublicEntry dùng thông báo giả lập công khai và minh họa SVG riêng cho từng dịch vụ. Bỏ FAQ và thẻ đăng nhập. Ba RP không truyền trạng thái dư vào SignedInUserSummary, giữ tên, vai trò và hành động đăng xuất.
+- 13 kiểm thử frontend đạt. Chrome kiểm ba cổng, giao diện xác thực VI/EN và Visualizer ở bốn kích thước. Kiểm tra header và logout với fixture browser. Phát hiện màu hover kế thừa làm giảm tương phản, đã chỉnh quy tắc trong public-entry.css. Ảnh ngoài Git tại D:/ATTT/uiux01/ui02.
+- TV1 cập nhật minh họa và viền focus của theme. TV3 chỉ thay tiêu đề, tên đầu trang và chân trang Visualizer. Không thay kết quả 05A hoặc chính sách xác thực.
+
 ## 20/12/2026 · 05A-APP-FINAL
 
+- Student Portal, E-Learning và Digital Library dùng dữ liệu học vụ chỉ đọc và danh tính hiển thị theo vai trò. Quy tắc tính điểm trong docs/ACADEMIC_DATA.md. Hồ sơ tùy chọn nằm ngoài Git.
+- Đã xử lý phản hồi rà soát độc lập về quyền đọc, nội dung riêng, mã học phần, focus và dự phòng hồ sơ. Ba BFF được thay tuần tự và healthy.
+- 18 kiểm thử Vitest đạt. Spring offline trên bản sao tạm đạt 10/5/5 lượt gồm kiểm thử chung chạy lặp và xuất fixture. Chrome 1366×768 và 390×844 kiểm tra UI bằng fixture. Kiểm tra trực tiếp 401 và chuyển đến Keycloak, không đăng nhập tài khoản thật. Ảnh trong local-evidence/app-final/. Không thay ma trận nghiệm thu.
 - Khai báo favicon SVG nội bộ dưới /assets/ để Visualizer không yêu cầu favicon mặc định. Build thành công, Chrome tải và giải mã được biểu tượng ở hai kích thước. Không thay cấu hình gateway, giao diện nghiệp vụ hay kết quả lịch sử.
+
+## 20/12/2026 · 05A-CLOSE · TV1
+
+THREAT_MODEL và SECURITY_ANALYSIS bổ sung rủi ro tái cấp tài khoản, tự thử lại SSO và giới hạn 04C. AP01–02 đã duyệt có điều kiện, chưa thể xoay do thiếu bằng chứng phục hồi DB và quyền quản trị dự phòng. 10 container chính healthy, giữ volume. Chưa tích hợp Git, chưa bắt đầu 05B.
+
+## 20/12/2026 · 05A-CLOSE · TV2
+
+AcademicIdentity kiểm tra issuer, subject và vai trò từ principal. LabSessionController dừng tự thử lại sau callback lỗi. Bổ sung kiểm thử và tài liệu hồ sơ. 11/5/5 lượt Spring offline đạt. Build và thay tuần tự ba BFF, Chrome kiểm tra truy cập ẩn danh và chuyển hướng. Chưa tích hợp Git, chưa bắt đầu 05B.
 
 ## 20/12/2026 · 05A-CLOSE · TV3
 
 TEST_RESULTS và tests/security/05A-CLOSE-20261220.md bổ sung TC04, TC11, TC14, TC18 cùng hồi quy Chrome/Keycloak trên mạng cô lập. 29 PASS. Giữ nguyên lần chạy cũ và dữ liệu 04C. Sự cố credential còn mở. Chưa tích hợp Git, chưa bắt đầu 05B.
 
+## 20/12/2026 · 05A-SECURE-20261220 · TV1
+
+Hoàn tất AP01–02 sau kiểm thử pg_restore độc lập và xác minh đường quản trị dự phòng đã duyệt. Thay 6 bí mật hạ tầng, giữ volume và tài khoản ứng dụng. Đã cập nhật SECURITY_ANALYSIS, THREAT_MODEL và ghi giới hạn DPAPI. Chưa thực hiện thao tác tích hợp Git hoặc bắt đầu 05B.
+
+## 20/12/2026 · 05A-SECURE-20261220 · TV2
+
+Đồng bộ cấu hình cục bộ cho ba BFF và audit. Xác nhận tệp hồ sơ không đổi, mount chỉ đọc, vai trò và quyền đúng trên Student và ADMIN. Không sửa mã ứng dụng. Chưa thực hiện thao tác tích hợp Git hoặc bắt đầu 05B.
+
 ## 20/12/2026 · 05A-SECURE-20261220 · TV3
 
 Bổ sung TEST_RESULTS cho hồi quy Chrome sau bảo trì. Không thay ma trận 29 PASS, run ID cũ hay dữ liệu thực nghiệm. Chưa thực hiện thao tác tích hợp Git hoặc bắt đầu 05B.
+
+## 20/12/2026 · 05A-INTEGRATION-TV3
+
+Đồng bộ origin/main afcbd67 vào TV3 96b56aa. Chỉ TASK_LOG.md xung đột. Đối chiếu 7 tệp TV3, ma trận 29 PASS và tham chiếu bảo mật. Giữ nguyên bằng chứng và dữ liệu 04C. Không chạy lại nghiệm thu. 05A-CLOSE ghi ngày địa phương và bản sửa TV2 chưa commit khi đo, không xác định được giờ UTC hay SHA chính xác của bản đã chạy. PR #16 đã đưa xử lý callback lỗi vào main. Chờ duyệt PR TV3.
