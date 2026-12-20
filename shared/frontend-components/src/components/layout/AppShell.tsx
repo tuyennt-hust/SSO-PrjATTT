@@ -44,20 +44,18 @@ export function AppShell({
         Chuyển tới nội dung chính
       </a>
 
-      <div className="hust-sim-banner" role="region" aria-label="Thông báo môi trường mô phỏng">
+      {isVisualizer && <div className="hust-sim-banner" role="region" aria-label="Thông báo môi trường mô phỏng">
         <div className="hust-sim-banner-inner">
           <span className="hust-sim-banner-badge">
             <ShieldAlert size={14} strokeWidth={1.75} aria-hidden="true" />
-            <span>{isVisualizer ? 'HUST SSO Lab — Academic Simulation System' : 'HUST SSO Lab'}</span>
+            <span>HUST SSO Lab — Academic Simulation System</span>
           </span>
-          {isVisualizer ? (
             <span>
               Dữ liệu và định danh giả lập phục vụ nghiên cứu an toàn thông tin tại{' '}
               <span className="hust-mono">{identity.origin}</span>
             </span>
-          ) : <span>Dữ liệu và tài khoản giả lập.</span>}
         </div>
-      </div>
+      </div>}
 
       <AppHeader
         appId={appId}
@@ -97,7 +95,7 @@ export function AppShell({
         />
       ) : null}
 
-      <footer className="hust-footer">
+      {isVisualizer && <footer className="hust-footer">
         <div className="hust-footer-inner">
           {isVisualizer ? <span>{identity.disclaimer} ({identity.inspiration})</span> : null}
           <div className="hust-footer-links">
@@ -113,7 +111,7 @@ export function AppShell({
             ))}
           </div>
         </div>
-      </footer>
+      </footer>}
     </div>
   );
 }

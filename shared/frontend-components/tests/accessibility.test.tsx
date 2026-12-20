@@ -30,7 +30,7 @@ describe('Accessibility (axe-core) & App Identity Parity', () => {
   }, 15000);
 
   it.each(Object.keys(APP_IDENTITIES) as AppIdentityId[])(
-    'renders independent AppShell identity for %s with simulation disclaimer',
+    'renders independent AppShell identity for %s with the appropriate branding',
     (appId) => {
       render(
         <AppShell appId={appId}>
@@ -43,11 +43,14 @@ describe('Accessibility (axe-core) & App Identity Parity', () => {
       );
 
       expect(screen.getByRole('heading', { level: 1, name: APP_IDENTITIES[appId].name })).toBeInTheDocument();
-      const banner = screen.getByRole('region', { name: 'Thông báo môi trường mô phỏng' });
-      expect(banner).toHaveTextContent('HUST SSO Lab');
-      expect(banner).toHaveTextContent(
-        appId === 'sso-visualizer' ? APP_IDENTITIES[appId].origin : 'Dữ liệu và tài khoản giả lập.',
-      );
+      const banner = screen.queryByRole('region', { name: 'Thông báo môi trường mô phỏng' });
+      if (appId === 'sso-visualizer') {
+        expect(banner).toHaveTextContent('HUST SSO Lab');
+        expect(banner).toHaveTextContent(APP_IDENTITIES[appId].origin);
+      } else {
+        expect(banner).toBeNull();
+        expect(screen.queryByText(/HUST/i)).toBeNull();
+      }
     },
   );
 });

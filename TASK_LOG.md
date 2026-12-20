@@ -371,3 +371,28 @@ THREAT_MODEL và SECURITY_ANALYSIS bổ sung rủi ro tái cấp tài khoản, t
 ## 20/12/2026 · 05A-SECURE-20261220 · TV1
 
 Hoàn tất AP01–02 sau kiểm thử pg_restore độc lập và xác minh đường quản trị dự phòng đã duyệt. Thay 6 bí mật hạ tầng, giữ volume và tài khoản ứng dụng. Đã cập nhật SECURITY_ANALYSIS, THREAT_MODEL và ghi giới hạn DPAPI. Chưa thực hiện thao tác tích hợp Git hoặc bắt đầu 05B.
+
+## 20/12/2026 · UI-UX-01 · TV2
+
+- Thay giao diện công khai ba RP bằng PublicEntry, trạng thái chờ phiên, liên kết giữa dịch vụ và hướng dẫn. Cập nhật AppShell, subtitle, tiêu đề tab và favicon. Không đổi API, luồng phiên hoặc Visualizer.
+- TypeScript và 23 test liên quan đạt. Build và triển khai từng BFF. Chrome kiểm 4 kích thước, 12 lượt chuyển đến IdP, không tràn ngang. Phiên đã đăng nhập và POST logout dùng fixture trình duyệt. Ảnh ngoài Git tại D:/ATTT/uiux01/neutral.
+
+## 20/12/2026 · UI-UX-02 · TV2
+
+- PublicEntry dùng thông báo giả lập công khai và minh họa SVG riêng cho từng dịch vụ. Bỏ FAQ và thẻ đăng nhập. Ba RP không truyền trạng thái dư vào SignedInUserSummary, giữ tên, vai trò và hành động đăng xuất.
+- 13 kiểm thử frontend đạt. Chrome kiểm ba cổng, giao diện xác thực VI/EN và Visualizer ở bốn kích thước. Kiểm tra header và logout với fixture browser. Phát hiện màu hover kế thừa làm giảm tương phản, đã chỉnh quy tắc trong public-entry.css. Ảnh ngoài Git tại D:/ATTT/uiux01/ui02.
+- TV1 cập nhật minh họa và viền focus của theme. TV3 chỉ thay tiêu đề, tên đầu trang và chân trang Visualizer. Không thay kết quả 05A hoặc chính sách xác thực.
+
+## 20/12/2026 · 05A-APP-FINAL
+
+- Student Portal, E-Learning và Digital Library dùng dữ liệu học vụ chỉ đọc và danh tính hiển thị theo vai trò. Quy tắc tính điểm trong docs/ACADEMIC_DATA.md. Hồ sơ tùy chọn nằm ngoài Git.
+- Đã xử lý phản hồi rà soát độc lập về quyền đọc, nội dung riêng, mã học phần, focus và dự phòng hồ sơ. Ba BFF được thay tuần tự và healthy.
+- 18 kiểm thử Vitest đạt. Spring offline trên bản sao tạm đạt 10/5/5 lượt gồm kiểm thử chung chạy lặp và xuất fixture. Chrome 1366×768 và 390×844 kiểm tra UI bằng fixture. Kiểm tra trực tiếp 401 và chuyển đến Keycloak, không đăng nhập tài khoản thật. Ảnh trong local-evidence/app-final/. Không thay ma trận nghiệm thu.
+
+## 20/12/2026 · 05A-CLOSE · TV2
+
+AcademicIdentity kiểm tra issuer, subject và vai trò từ principal. LabSessionController dừng tự thử lại sau callback lỗi. Bổ sung kiểm thử và tài liệu hồ sơ. 11/5/5 lượt Spring offline đạt. Build và thay tuần tự ba BFF, Chrome kiểm tra truy cập ẩn danh và chuyển hướng. Chưa tích hợp Git, chưa bắt đầu 05B.
+
+## 20/12/2026 · 05A-SECURE-20261220 · TV2
+
+Đồng bộ cấu hình cục bộ cho ba BFF và audit. Xác nhận tệp hồ sơ không đổi, mount chỉ đọc, vai trò và quyền đúng trên Student và ADMIN. Không sửa mã ứng dụng. Chưa thực hiện thao tác tích hợp Git hoặc bắt đầu 05B.
