@@ -8,7 +8,7 @@
 | P0-02 | Có bối cảnh, yêu cầu đánh số và toàn bộ tài liệu Markdown yêu cầu | [Bối cảnh](../PROJECT_CONTEXT.md) · [Yêu cầu](REQUIREMENTS.md) · [Mục lục](../README.md) |
 | P0-03 | Có context/container/component, DFD và đủ sáu luồng Mermaid | [Kiến trúc](ARCHITECTURE.md) · [Luồng](AUTHENTICATION_FLOW.md) · [DFD](THREAT_MODEL.md) |
 | P0-04 | Nêu bộ phiên bản, nguồn chính thức và phần cần xác minh | [Stack](TECH_STACK.md) · [Nguồn](REFERENCES.md) |
-| P0-05 | Có kế hoạch 10 ngày, quy tắc AI, các ADR và vấn đề mở | [Kế hoạch](../PROJECT_PLAN.md) · [Quy tắc](../AGENTS.md) · [ADR](ARCHITECTURE_DECISIONS.md) |
+| P0-05 | Có kế hoạch 10 ngày, quy tắc AI, các ADR và vấn đề mở | [Kế hoạch](../PROJECT_PLAN.md) · [Ghi nhận công cụ và trách nhiệm](../PROJECT_CONTEXT.md#ghi-nhận-công-cụ-và-trách-nhiệm) · [ADR](ARCHITECTURE_DECISIONS.md) |
 | P0-06 | Có STRIDE, test plan ≥14 ca truy vết ID, test chưa chạy và phương pháp đo | [Threat Model](THREAT_MODEL.md) · [Test Plan](TEST_PLAN.md) · [Kết quả](TEST_RESULTS.md) |
 | P0-07 | Có tiêu chí nghiệm thu v1.0 và khung API, triển khai, phân tích, demo | Tài liệu này · [API](API_CONTRACT.md) · [Triển khai](DEPLOYMENT.md) · [Phân tích](SECURITY_ANALYSIS.md) · [Demo](DEMO_SCRIPT.md) |
 | P0-08 | Bàn giao cấu trúc, tài liệu và placeholder theo Phase 0, cập nhật nhật ký và báo cáo | [Nhật ký](../TASK_LOG.md) và báo cáo bàn giao Phase 0 |

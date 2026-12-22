@@ -23,12 +23,9 @@
 
 Stack gồm Java Spring Boot, Spring Security, React, Keycloak, PostgreSQL, Docker Compose, Postman, Git/GitHub và Mermaid. BFF giữ token server-side. JWT được dùng cho các token phù hợp theo vai trò và định dạng của Keycloak. [Bộ phiên bản đề xuất](docs/TECH_STACK.md).
 
-## Cách phối hợp
+## Ghi nhận công cụ và trách nhiệm
 
-- **Người dùng** giao từng nhiệm vụ, chốt các lựa chọn mang tính học thuật và kiểm tra tại máy lab, chịu trách nhiệm bàn giao môn học.
-- **ChatGPT Project ATTT** nghiên cứu lý thuyết, rà soát thiết kế, quản lý tiến độ và viết nội dung báo cáo học thuật, slide và kịch bản thuyết trình cùng người dùng.
-- **Codex** triển khai kỹ thuật trong workspace theo từng nhiệm vụ được giao, ghi quyết định, bằng chứng và nhật ký. Phase 0 chỉ giao cấu trúc và thiết kế.
-- **Nhóm kỹ thuật** thống nhất giao diện IdP–BFF–Visualizer, bàn giao theo mốc và tích hợp bằng Pull Request khi Git được thiết lập. TV1 — Tuyền tích hợp vào `main`. [Quy trình Git](docs/GIT_WORKFLOW.md).
+Trong quá trình thực hiện, ChatGPT Project ATTT hỗ trợ nghiên cứu, rà soát thiết kế, quản lý tiến độ và chuẩn bị nội dung học thuật. Codex hỗ trợ triển khai kỹ thuật, kiểm thử và ghi nhật ký. Nhóm chịu trách nhiệm kiểm chứng kết quả, quyết định phạm vi và bảo vệ thông tin nhạy cảm. Xem [phân công](docs/TEAM_ASSIGNMENT.md), [nhật ký](TASK_LOG.md) và [quy trình Git](docs/GIT_WORKFLOW.md).
 
 ## Giả định và giới hạn
 
