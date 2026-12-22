@@ -70,7 +70,7 @@ Mọi thay đổi hợp đồng cần được bên cung cấp và bên sử d�
 
 ### Kết nối BFF với gateway
 
-Triển khai BFF ở worktree `D:\ATTT\HUST-SSO-TV2` trên nhánh TV2. Khi chạy tích hợp trên cùng máy lab, nối container BFF vào mạng `hust-sso-lab_edge` của Compose TV1 và lắng nghe cổng 8080 trong container. Giữ các origin HTTPS và các path callback login, post-logout và back-channel trong bảng URI đã đăng ký.
+Triển khai BFF từ checkout tích hợp. Nếu tách worktree, đặt LAB_CA_CERT_PATH tới chứng chỉ CA công khai của gateway. Khi chạy tích hợp trên cùng máy lab, nối container BFF vào mạng `hust-sso-lab_edge` của Compose TV1 và lắng nghe cổng 8080 trong container. Giữ các origin HTTPS và các path callback login, post-logout và back-channel trong bảng URI đã đăng ký.
 
 | Origin | Upstream nội bộ của gateway |
 | --- | --- |
