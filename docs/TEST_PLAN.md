@@ -1,6 +1,6 @@
-# Kế hoạch kiểm thử và thực nghiệm
+﻿# Kế hoạch kiểm thử và thực nghiệm
 
-**Phase 0.** Mọi kịch bản bên dưới có trạng thái `NOT RUN`. Cột mong đợi mô tả tiêu chí cho lần chạy sau. Chỉ dùng tài khoản, dữ liệu, keys kiểm thử và hệ thống lab cục bộ do người dùng sở hữu.
+Kế hoạch gốc từ Phase 0. Kết quả thực thi nằm trong [TEST_RESULTS](TEST_RESULTS.md). Ma trận 29/29 kế thừa từ 05A. Khi chạy lại, ghi riêng run ID và giữ NOT RUN cho mục chưa thực hiện trong lần mới. Xem [demo](DEMO_SCRIPT.md) và [test Visualizer](../visualizer/README.md). Chỉ dùng tài khoản, dữ liệu, keys kiểm thử và hệ thống lab cục bộ do người dùng sở hữu.
 
 ## Điều kiện thực hiện
 

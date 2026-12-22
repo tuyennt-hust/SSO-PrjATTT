@@ -1,14 +1,14 @@
-# Kịch bản demo dự kiến
+﻿# Kịch bản trình diễn sau 05A
 
-**Trạng thái:** Khung Phase 0. Tên fixture, thời lượng, UI thực tế và số liệu chỉ được điền sau lần diễn tập có bằng chứng.
+Dùng lab đã được phép trình diễn. Kiểm tra sáu dịch vụ bằng `.\SSO-Lab.ps1 Status`, kiểm tra HTTPS bằng Doctor và chuẩn bị ba profile trình duyệt riêng. Với demo tách worktree, kiểm tra nguồn bundle nếu Doctor cảnh báo thiếu dấu build. Không quay mật khẩu, QR, OTP, cookie, callback, tab Network hoặc dữ liệu cá nhân.
 
-| Cảnh | Nội dung cần trình diễn | Minh chứng dự kiến |
+| Bước | Thao tác | Điều cần giải thích |
 | --- | --- | --- |
-| 1 | Kiến trúc BFF, ba RP và trust boundaries | Sơ đồ Phase 0 cập nhật theo cấu hình v1.0. |
-| 2 | Profile sạch đăng nhập Student, chuyển E-Learning và Library | TC01–TC03. Quan sát một lần nhập mật khẩu và ba trạng thái phiên riêng. |
-| 3 | Vai trò, thử khu vực giảng viên và MFA ở profile sạch | TC09, TC11. Quay phần chuyển trạng thái, che màn hình nhập và thiết lập TOTP. |
-| 4 | Visualizer trong chế độ sơ đồ và quan sát trực tiếp | TC23–TC24, TC28. Trình bày nguồn/thời điểm, phiên, probe, audit và metadata đã lọc. |
-| 5 | Local logout rồi SLO, giải thích JWT vẫn có thể còn hạn | TC12, TC16, TC26. Trình bày trạng thái từng RP và bằng chứng đã lọc khi cần. |
-| 6 | Hành vi khi IdP không khả dụng và so sánh baseline/SSO | TC14, TC29. Dùng số liệu thật, nêu điều kiện đo và giới hạn của mẫu. |
+| 1 | Mở sơ đồ Visualizer rồi chuyển sang quan sát trực tiếp | Sơ đồ minh họa không xác nhận phiên thật. Kiểm tra nguồn và thời điểm quan sát. |
+| 2 | Đăng nhập Student bằng lab-student, mở E-Learning và Library trong cùng profile | Một phiên IdP giúp tạo ba phiên RP. Đối chiếu trạng thái trong Visualizer. |
+| 3 | Đăng xuất cục bộ ở một RP, quan sát hai RP còn lại trước khi quay lại RP vừa thoát | IdP có thể cấp phiên mới mà không hỏi lại mật khẩu. |
+| 4 | Chọn Single Logout, đợi callback và kiểm tra lại ba RP cùng probe IdP | Phân biệt kết thúc phiên với thời hạn JWT. Nếu probe trả unknown, ghi nhận chưa xác định. |
+| 5 | Dùng profile khác cho lab-teacher, nhập TOTP ngoài khung hình và mở khu vực giảng viên | Đối chiếu quyền với Student. Kiểm tra tài liệu giảng dạy. |
+| 6 | Dùng lab-app-admin trong profile thứ ba, đăng nhập qua Student, mở Visualizer và yêu cầu đọc audit | Chỉ ADMIN đọc sự kiện đã lọc. Phiên Student và access token phải còn hạn. Đăng xuất sau demo. |
 
-Trước khi quay, chuẩn bị profile cục bộ, fixture, dữ liệu hoàn chỉnh và bản thu thử. Kiểm từng khung hình trước khi xuất, gồm tab network, URL callback, console, OTP/QR, tài khoản quản trị và cookie/token. Chèn nguồn, kết quả và mốc thời gian sau Ngày 8. [Kết quả](TEST_RESULTS.md) · [Nghiệm thu](DEFINITION_OF_DONE.md).
+Không gây outage khi trình diễn. Dùng [kết quả nghiệm thu](TEST_RESULTS.md) và [thực nghiệm](../experiments/README.md) để thảo luận TC14 và TC29. Giữ nguyên tập 04C và điều kiện đo gốc. [Kiểm thử Visualizer](../visualizer/README.md) · [Tiêu chí nghiệm thu](DEFINITION_OF_DONE.md).
