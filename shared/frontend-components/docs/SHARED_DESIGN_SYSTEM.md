@@ -14,7 +14,9 @@ Hệ thống giao diện **HUST SSO Lab** kế thừa tinh thần học thuật 
 
 ## 2. Nghiên cứu UI/UX Pro Max & Lý do lựa chọn
 
-Kết quả chạy `ui-ux-pro-max` (`design-system/hust-sso-lab/MASTER.md`, `tokens.json`, `tokens.css`) đề xuất:
+Khuyến nghị 03A gồm giữ trạng thái focus rõ ràng, cho phép chuyển focus tới phần tổng hợp lỗi và dùng đúng ngữ nghĩa của control. Khi kiểm thử React, ưu tiên truy vấn theo role hoặc nhãn, tuân thủ quy tắc Hooks và đo hiệu năng trước khi áp dụng React.memo. Đây là tiêu chí tham khảo. Kết quả kiểm thử thực tế được ghi trong [nhật ký](../../../TASK_LOG.md).
+
+Nhóm tham khảo đề xuất của `ui-ux-pro-max` tại 03A. Các tệp [tokens.json](../design-system/hust-sso-lab/tokens.json) và [tokens.css](../design-system/hust-sso-lab/tokens.css) lưu bảng token gốc để đối chiếu với các điều chỉnh dưới đây.
 - **Phong cách:** *Minimalism & Swiss Style* (bố cục lưới rõ ràng, khoảng trắng hợp lý, tương phản cao, tránh trang trí thừa, icon SVG đồng nhất, hỗ trợ `prefers-reduced-motion`).
 - **Typography truy vấn tiếng Việt:** `Be Vietnam Pro` + `Noto Sans` (tối ưu dấu tiếng Việt) và nhóm serif học thuật (`Crimson Pro` / `EB Garamond` / `Newsreader`).
 - **Tinh chỉnh theo bối cảnh Waseda × Keio × HUST:**
@@ -74,7 +76,7 @@ Kết quả chạy `ui-ux-pro-max` (`design-system/hust-sso-lab/MASTER.md`, `tok
 Showcase chỉ phục vụ kiểm thử nội bộ tại `showcase/index.html` và **không được export từ `src/index.ts`**, nên không lọt vào bundle production của 3 RP:
 
 ```powershell
-cd D:\ATTT\HUST-SSO-TV2\shared\frontend-components
+Set-Location shared/frontend-components
 npm.cmd run showcase
 # Truy cập http://127.0.0.1:5173
 ```

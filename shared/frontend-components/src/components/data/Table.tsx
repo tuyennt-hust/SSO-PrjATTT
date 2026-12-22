@@ -26,6 +26,7 @@ export function Table<T>({
   className = '',
 }: TableProps<T>) {
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Keyboard users need focus to scroll wide tables.
     <div className={`hust-table-scroll ${className}`.trim()} tabIndex={0}
       role="region" aria-label={caption || 'Bảng dữ liệu'}>
       <table className="hust-table">
