@@ -1,8 +1,25 @@
-# Thiết kế triển khai cục bộ
+﻿# Thiết kế triển khai cục bộ
+
+Với checkout tích hợp, bắt đầu từ [launcher và hướng dẫn 05B](../README.md). Các lệnh Compose gốc bên dưới chỉ dựng hạ tầng, chưa gồm ba BFF. Không áp dụng lệnh đổi mount cho demo đang hoạt động. Launcher dùng CA lab với curl và kiểm tra thu hồi ở chế độ best effort vì CA cục bộ không cung cấp CRL. Trình duyệt vẫn cần trust riêng.
 
 02A triển khai gateway, Keycloak và PostgreSQL. 02B kiểm chứng hạ tầng và bổ sung hướng dẫn DNS, TLS và Java trước khi tích hợp ứng dụng. [Các origin, cổng và mạng](ARCHITECTURE.md#quy-hoạch-origin-và-phiên).
 
-## Dịch vụ và cấu hình cần xây dựng
+## Kiểm tra vòng đời trên môi trường riêng
+
+Chạy từ thư mục gốc của một checkout Git đã tích hợp, với cấu hình, CA và volume của riêng lab thử. Xem [khởi tạo](../README.md) trước khi chạy. Mỗi lệnh sau chỉ thực hiện khi lệnh trước trả mã 0. Dùng một tiến trình PowerShell cho mỗi lệnh để lấy exit code độc lập với trạng thái shell.
+
+```powershell
+foreach ($action in 'Build','Start','Doctor','Status','Restart','Stop','Start','Doctor') {
+    powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\SSO-Lab.ps1 $action -Timeout 300
+    if ($LASTEXITCODE -ne 0) { throw "Lỗi ở bước $action" }
+}
+```
+
+Mặc định gateway publish 127.0.0.1:443. Khi thử trên cùng Docker Engine với demo, dùng bản sao riêng và đổi đồng bộ tên hai project, tag BFF, tên mạng edge phía ứng dụng, hai subnet, địa chỉ gateway và cổng publish. Kiểm tra các giá trị trong mẫu trước khi khởi tạo. Giữ nguyên cổng 443 và hostname OIDC bên trong Docker. Chỉ sau khi Compose của bản sao đã ánh xạ `127.0.0.1:19443:443`, thêm `-GatewayPort 19443` vào cuối lệnh gọi launcher trong vòng lặp. Tham số này dùng cho probe, không đổi Compose hay tự cô lập lab. Launcher đối chiếu cổng publish và dùng curl để kết nối loopback, giữ hostname khi xác minh TLS.
+
+Khi chạy lần đầu, Keycloak cần thời gian khởi tạo schema và import realm. Chờ Discovery trả 200 trước khi mở ba BFF. Kiểm tra cả sáu dịch vụ healthy, các API phiên trả 401 khi truy cập ẩn danh và các route đăng nhập trả 302. Sau Stop, các container của hai project phải dừng và volume PostgreSQL vẫn tồn tại. Đối chiếu định danh cluster và số tài khoản trước và sau các lần khởi động. Không xuất thông tin đăng nhập.
+
+## Dịch vụ và cấu hình
 
 | Service | Vai trò | Phụ thuộc và dữ liệu |
 | --- | --- | --- |
@@ -25,7 +42,7 @@ docker --context desktop-linux compose version
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\infrastructure\setup-local.ps1
 python identity-provider/configure-audit.py --prepare
 docker --context desktop-linux compose config --quiet
-docker --context desktop-linux compose up -d --wait --wait-timeout 180
+docker --context desktop-linux compose up -d --wait --wait-timeout 300
 docker --context desktop-linux compose ps
 ```
 
@@ -43,7 +60,6 @@ Từ root checkout có mã TV3, build design system và ứng dụng:
 
 ```powershell
 npm --prefix shared/frontend-components ci
-npm --prefix shared/frontend-components run build
 npm --prefix visualizer ci
 npm --prefix visualizer run build
 ```
@@ -196,7 +212,7 @@ Ghi lại bốn giá trị hiện tại trước khi áp dụng. Để hoàn tá
 
 Chạy `python identity-provider/tests/check-login-theme.py` để kiểm wiring, locale và tài nguyên địa phương. Khi nâng cấp Keycloak, dùng thêm `--parent-jar <đường-dẫn-jar-theme>` để đối chiếu shared layout với phiên bản upstream. Giấy phép Apache 2.0 của template và SIL OFL của font được lưu cùng theme.
 
-## Hạng mục tích hợp tiếp theo
+## Kế hoạch lịch sử 02B trước tích hợp
 
 1. TV1 và TV2 đối chiếu URI, truststore Java, mapper role/audience và luồng Authorization Code + PKCE khi có Student BFF. Tiếp tục đo và đối chiếu MFA, refresh và callback SLO.
 2. Hoàn thiện service account audit chỉ đọc, kiểm giới hạn Admin REST từ Student BFF trước khi TV3 tích hợp.

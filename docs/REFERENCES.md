@@ -1,6 +1,6 @@
 # Nguồn tham khảo
 
-Nguồn kỹ thuật chính thức đối chiếu ngày **02/12/2026**. Nội dung học thuật và trích dẫn theo định dạng báo cáo sẽ được bổ sung bởi ChatGPT Project ATTT.
+Nguồn kỹ thuật chính thức đối chiếu ngày **02/12/2026**. Việc sử dụng công cụ hỗ trợ được ghi tại [bối cảnh dự án](../PROJECT_CONTEXT.md).
 
 ## Đặc tả
 

@@ -1,6 +1,6 @@
 # Kế hoạch thực hiện trong 10 ngày
 
-Ngày 1 tính từ mốc người dùng chọn. Phase 0 là phần thiết kế của Ngày 1. Công việc môi trường và mọi giai đoạn triển khai nằm trong các nhiệm vụ sau.
+Kế hoạch gốc từ Phase 0 được giữ để đối chiếu các mốc dự kiến với [nhật ký thực hiện](TASK_LOG.md) và [kết quả kiểm thử](docs/TEST_RESULTS.md).
 
 | Ngày | TV1 — Tuyền | TV2 — Phúc | TV3 — Thành | Mốc chung |
 | --- | --- | --- | --- | --- |
