@@ -1,13 +1,12 @@
 # Đài quan sát SSO · 04A
 
-Visualizer là ứng dụng React/Vite tĩnh. Từ root repo, build design system rồi cài và build Visualizer:
+Visualizer là ứng dụng React/Vite tĩnh. Dùng checkout riêng để tránh ghi vào bundle đang được Nginx phục vụ. Từ root repo, cài dependency cho cả hai module. Hook `prebuild` biên dịch lại shared UI từ source trước khi đóng gói Visualizer.
 
 ```powershell
 npm --prefix shared/frontend-components ci
-npm --prefix shared/frontend-components run build
 npm --prefix visualizer ci
-npm --prefix visualizer test
 npm --prefix visualizer run build
+npm --prefix visualizer test
 ```
 
 Đầu ra `dist/` được gateway TV1 phục vụ trên HTTPS theo [hướng dẫn triển khai](../docs/DEPLOYMENT.md). Visualizer dùng lại ThemeProvider, thông tin ứng dụng và token màu của design system. Shell quan sát dùng điều hướng theo vùng, biểu đồ ranh giới và badge có nhãn với CSS riêng để duy trì CSP không dùng style inline.
