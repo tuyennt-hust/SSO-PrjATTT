@@ -1,6 +1,6 @@
 # Kế hoạch thực hiện trong 10 ngày
 
-Kế hoạch gốc từ Phase 0 được giữ để đối chiếu các mốc dự kiến với [nhật ký thực hiện](TASK_LOG.md) và [kết quả kiểm thử](docs/TEST_RESULTS.md).
+Kế hoạch gốc từ Phase 0 được giữ để đối chiếu các mốc dự kiến với [nhật ký thực hiện](docs/TASK_LOG.md) và [kết quả kiểm thử](docs/TEST_RESULTS.md).
 
 | Ngày | TV1 — Tuyền | TV2 — Phúc | TV3 — Thành | Mốc chung |
 | --- | --- | --- | --- | --- |

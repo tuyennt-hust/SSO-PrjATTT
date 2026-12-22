@@ -14,7 +14,7 @@ Hệ thống giao diện **HUST SSO Lab** kế thừa tinh thần học thuật 
 
 ## 2. Nghiên cứu UI/UX Pro Max & Lý do lựa chọn
 
-Khuyến nghị 03A gồm giữ trạng thái focus rõ ràng, cho phép chuyển focus tới phần tổng hợp lỗi và dùng đúng ngữ nghĩa của control. Khi kiểm thử React, ưu tiên truy vấn theo role hoặc nhãn, tuân thủ quy tắc Hooks và đo hiệu năng trước khi áp dụng React.memo. Đây là tiêu chí tham khảo. Kết quả kiểm thử thực tế được ghi trong [nhật ký](../../../TASK_LOG.md).
+Khuyến nghị 03A gồm giữ trạng thái focus rõ ràng, cho phép chuyển focus tới phần tổng hợp lỗi và dùng đúng ngữ nghĩa của control. Khi kiểm thử React, ưu tiên truy vấn theo role hoặc nhãn, tuân thủ quy tắc Hooks và đo hiệu năng trước khi áp dụng React.memo. Đây là tiêu chí tham khảo. Kết quả kiểm thử thực tế được ghi trong [nhật ký](../../../docs/TASK_LOG.md).
 
 Nhóm tham khảo đề xuất của `ui-ux-pro-max` tại 03A. Các tệp [tokens.json](../design-system/hust-sso-lab/tokens.json) và [tokens.css](../design-system/hust-sso-lab/tokens.css) lưu bảng token gốc để đối chiếu với các điều chỉnh dưới đây.
 - **Phong cách:** *Minimalism & Swiss Style* (bố cục lưới rõ ràng, khoảng trắng hợp lý, tương phản cao, tránh trang trí thừa, icon SVG đồng nhất, hỗ trợ `prefers-reduced-motion`).

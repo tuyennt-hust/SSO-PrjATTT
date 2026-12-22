@@ -25,7 +25,7 @@ Stack gồm Java Spring Boot, Spring Security, React, Keycloak, PostgreSQL, Dock
 
 ## Ghi nhận công cụ và trách nhiệm
 
-Trong quá trình thực hiện, ChatGPT Project ATTT hỗ trợ nghiên cứu, rà soát thiết kế, quản lý tiến độ và chuẩn bị nội dung học thuật. Codex hỗ trợ triển khai kỹ thuật, kiểm thử và ghi nhật ký. Nhóm chịu trách nhiệm kiểm chứng kết quả, quyết định phạm vi và bảo vệ thông tin nhạy cảm. Xem [phân công](docs/TEAM_ASSIGNMENT.md), [nhật ký](TASK_LOG.md) và [quy trình Git](docs/GIT_WORKFLOW.md).
+Trong quá trình thực hiện, ChatGPT Project ATTT hỗ trợ nghiên cứu, rà soát thiết kế, quản lý tiến độ và chuẩn bị nội dung học thuật. Codex hỗ trợ triển khai kỹ thuật, kiểm thử và ghi nhật ký. Nhóm chịu trách nhiệm kiểm chứng kết quả, quyết định phạm vi và bảo vệ thông tin nhạy cảm. Xem [phân công](docs/TEAM_ASSIGNMENT.md), [nhật ký](docs/TASK_LOG.md) và [quy trình Git](docs/GIT_WORKFLOW.md).
 
 ## Giả định và giới hạn
 
