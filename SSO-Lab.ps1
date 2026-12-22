@@ -48,7 +48,21 @@ function Get-LabImageId($name) {
     Invoke-LabCommand docker @('image','inspect','--format','{{.Id}}',$image) "Missing $name image. Run Build."
 }
 function Get-LabFingerprint {
-    $paths=@(Invoke-LabCommand git @('-c','core.quotepath=false','ls-files','--cached','--others','--exclude-standard','--','applications','shared','visualizer','.dockerignore','docker-compose.yml','infrastructure/nginx','identity-provider/themes','identity-provider/realm') 'Check Git checkout.')
+    $list=@('-c','core.quotepath=false','ls-files','--cached','--others','--exclude-standard','--','applications','shared','visualizer','.dockerignore','docker-compose.yml','infrastructure/nginx','identity-provider/themes','identity-provider/realm')
+    if (Test-Path -LiteralPath (Join-Path $PSScriptRoot '.git')) {
+        $paths=@(Invoke-LabCommand git $list 'Check Git checkout.')
+    } else {
+        # ZIP extraction: read project ignore rules without touching a parent checkout.
+        $tempGit=Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+        New-Item -ItemType Directory -Path $tempGit | Out-Null
+        try {
+            Invoke-LabCommand git @('init','--quiet','--bare',$tempGit) 'Check Git and TEMP permissions.' | Out-Null
+            $options=@("--git-dir=$tempGit","--work-tree=$PSScriptRoot")
+            $paths=@(Invoke-LabCommand git ($options+$list) 'Cannot enumerate ZIP sources.')
+        } finally {
+            Remove-Item -LiteralPath $tempGit -Recurse -Force
+        }
+    }
     $paths+=@(Get-ChildItem visualizer/dist -File -Recurse | ForEach-Object { Resolve-Path $_.FullName -Relative })
     foreach ($path in $paths | Sort-Object -Unique) {
         if ($path -notmatch '\.(md|ps1)$') { "$path $((Get-FileHash -LiteralPath $path).Hash)" }

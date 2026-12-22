@@ -1,4 +1,8 @@
-# Phòng lab SSO
+# HUST SSO Lab · Đăng nhập một lần với OpenID Connect
+
+**Nhập môn An toàn thông tin · Nhóm 13 · Đại học Bách khoa Hà Nội**
+
+[Hướng dẫn triển khai](docs/DEPLOYMENT.md) · [Kịch bản demo](docs/DEMO_SCRIPT.md) · [Kết quả kiểm thử](docs/TEST_RESULTS.md)
 
 Dự án minh họa cách ba ứng dụng học vụ dùng chung đăng nhập Keycloak, phân quyền tại từng BFF và kết thúc phiên cục bộ hoặc toàn hệ thống. Visualizer giúp đối chiếu phiên RP, kết quả probe IdP và audit đã lọc. Dữ liệu mặc định là giả lập.
 
@@ -23,17 +27,26 @@ Mỗi RP có cookie và phiên riêng. BFF đổi code qua OIDC Authorization Co
 | TV2 · Phúc | `shared/`, `applications/`, ba BFF và giao diện RP |
 | TV3 · Thành | `visualizer/`, `tests/`, `experiments/`, kiểm thử và thực nghiệm |
 
-[Phân công](docs/TEAM_ASSIGNMENT.md) · [Quy trình Git](docs/GIT_WORKFLOW.md) · [Nhật ký](TASK_LOG.md)
+[Phân công](docs/TEAM_ASSIGNMENT.md) · [Quy trình Git](docs/GIT_WORKFLOW.md) · [Nhật ký](docs/TASK_LOG.md)
 
-## Dựng từ bản clone mới
+## Cài đặt từ ZIP hoặc Git
 
 Dùng Windows PowerShell 5.1, Git for Windows kèm OpenSSL 3, curl.exe, Python 3, Node 24.23 với npm 11 và Docker Desktop Linux containers (Compose v5.8.1 hoặc bản hỗ trợ `--wait` và `config --hash`). Cần cổng loopback 443, quyền đọc repository và kết nối registry npm, Maven Central, Docker Hub và Quay. Build BFF trong Docker dùng Java 21, Maven 3.9 và Node 22. Test Maven ngoài Docker cần JDK 21 và Maven 3.9.x. Stack gồm Spring Boot 4.1.3, React 19.3, Vite 8.4.1 cho RP, Keycloak 26.8.2, PostgreSQL 17.12 và Nginx 1.30.8. Xem [lựa chọn công nghệ](docs/TECH_STACK.md).
 
-Dùng checkout đã tích hợp trên Docker context riêng, không có project `hust-sso-lab` hoặc `hust-sso-lab-apps` cũ. Đổi tên thư mục clone vẫn dùng chung tên project và volume.
+Dùng Docker context riêng, không có project `hust-sso-lab` hoặc `hust-sso-lab-apps` cũ. Đổi tên thư mục clone vẫn dùng chung tên project và volume.
+
+**Nếu nhận file ZIP**, giải nén toàn bộ, giữ cả các tệp bắt đầu bằng dấu chấm và mở PowerShell tại thư mục chứa `SSO-Lab.ps1`. Bỏ qua khối lệnh tải mã nguồn bên dưới. Vẫn cần Git for Windows để dùng OpenSSL và kiểm tra thay đổi mã nguồn. Launcher tự tạo và dọn kho Git tạm ngoài thư mục giải nén.
+
+**Nếu dùng Git**, chạy hai lệnh sau.
 
 ```powershell
 git clone https://github.com/tuyennt-hust/SSO-PrjATTT.git
 cd SSO-PrjATTT
+```
+
+**Với cả hai cách**, khởi tạo cấu hình tại máy mới.
+
+```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\infrastructure\setup-local.ps1
 python identity-provider/configure-audit.py --prepare
 ```

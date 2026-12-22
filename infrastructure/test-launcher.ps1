@@ -31,7 +31,9 @@ function docker {
         $trace.Add("$($args[4]) $($args[5])")
     }
 }
-function git { $global:LASTEXITCODE=0; 'SSO-Lab.ps1' }
+# Use real Git in this fixture so the ZIP path cannot silently depend on .git.
+Set-Content "$fixture/.gitignore" @('node_modules/','dist/')
+Set-Content "$fixture/visualizer/source.js" 'source'
 function npm.cmd { $global:LASTEXITCODE=0 }
 function node { $global:LASTEXITCODE=0 }
 function curl.exe {
@@ -43,6 +45,10 @@ function curl.exe {
 }
 foreach ($action in 'Status','Build','Start','Start','Doctor','Restart','Stop') {
     & "$fixture/SSO-Lab.ps1" $action
+}
+if (Test-Path -LiteralPath "$fixture/.git") { throw 'ZIP directory modified.' }
+if (!(Select-String -Quiet -LiteralPath "$fixture/local-data/build.sha256" -SimpleMatch 'visualizer/source.js ')) {
+    throw 'ZIP source missing from fingerprint.'
 }
 $up='docker-compose.yml up,applications/docker-compose.apps.yml up'
 $stop='applications/docker-compose.apps.yml stop,docker-compose.yml stop'
