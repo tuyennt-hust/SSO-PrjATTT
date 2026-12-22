@@ -1,5 +1,7 @@
 name: hust-sso-lab-apps
 
+x-ca-mount: &ca-mount ${LAB_CA_CERT_PATH:-../secrets/tls/lab-ca.crt}:/run/certs/lab-ca.crt:ro
+
 services:
   student-portal:
     build:
@@ -10,7 +12,7 @@ services:
       LAB_STUDENT_CLIENT_SECRET: ${LAB_STUDENT_CLIENT_SECRET:?Missing LAB_STUDENT_CLIENT_SECRET}
       LAB_AUDIT_READER_SECRET: ${LAB_AUDIT_READER_SECRET:-}
     volumes:
-      - ${LAB_CA_CERT_PATH:-../../HUST-SSO-LAB/secrets/tls/lab-ca.crt}:/run/certs/lab-ca.crt:ro
+      - *ca-mount
     extra_hosts:
       - "idp.hust-sso.test:${LAB_GATEWAY_IP:-172.31.253.10}"
     networks:
@@ -27,7 +29,7 @@ services:
     environment:
       LAB_ELEARNING_CLIENT_SECRET: ${LAB_ELEARNING_CLIENT_SECRET:?Missing LAB_ELEARNING_CLIENT_SECRET}
     volumes:
-      - ${LAB_CA_CERT_PATH:-../../HUST-SSO-LAB/secrets/tls/lab-ca.crt}:/run/certs/lab-ca.crt:ro
+      - *ca-mount
     extra_hosts:
       - "idp.hust-sso.test:${LAB_GATEWAY_IP:-172.31.253.10}"
     networks:
@@ -44,7 +46,7 @@ services:
     environment:
       LAB_LIBRARY_CLIENT_SECRET: ${LAB_LIBRARY_CLIENT_SECRET:?Missing LAB_LIBRARY_CLIENT_SECRET}
     volumes:
-      - ${LAB_CA_CERT_PATH:-../../HUST-SSO-LAB/secrets/tls/lab-ca.crt}:/run/certs/lab-ca.crt:ro
+      - *ca-mount
     extra_hosts:
       - "idp.hust-sso.test:${LAB_GATEWAY_IP:-172.31.253.10}"
     networks:
